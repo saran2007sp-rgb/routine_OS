@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Routine OS // v3.0</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        bg: '#090d16',
+                        card: '#111827',
+                        cardHover: '#162033',
+                        borderSubtle: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.08), transparent 38%),
+                radial-gradient(circle at 88% 0%, rgba(6, 182, 212, 0.07), transparent 38%);
+        }
+        .glass-header {
+            background: rgba(9, 13, 22, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        /* Smooth Accordion */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .accordion-content.open {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-emerald-500/30">
+
+    <!-- ==================== 1. STICKY IT DASHBOARD HEADER ==================== -->
+    <header class="sticky top-0 z-40 glass-header border-b border-slate-800/80">
+        <div class="max-w-xl mx-auto px-3 pt-3 pb-2.5 space-y-2.5">
+
+            <!-- Row 1: Brand + Streak Pill + Live Clock + Status Badge -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-sm font-extrabold tracking-tight text-white truncate">
+                                Routine OS <span class="font-mono text-emerald-400 text-[11px] font-semibold">// v3.0</span>
+                            </h1>
+                            <span id="header-streak-pill" class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+                                🔥 0d
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span id="live-clock" class="font-mono text-[11px] font-semibold text-cyan-400">00:00:00</span>
+                            <span id="status-badge" class="font-mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 uppercase">
+                                STANDBY
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compact Action Buttons -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="exportICS()" title="Export Daily Calendar (.ics)"
+                        class="px-2 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition active:scale-95">
+                        <span>📅</span><span class="hidden sm:inline">.ics</span>
+                    </button>
+
+                    <div class="flex items-center rounded-lg bg-card border border-slate-700/80 overflow-hidden">
+                        <button id="alerts-toggle-btn" onclick="toggleAlerts()" title="Toggle Live Alerts"
+                            class="px-2 py-1.5 text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-1 transition active:scale-95">
+                            <span>🔔</span><span id="alerts-status-text" class="font-mono text-[10px]">OFF</span>
+                        </button>
+                        <button onclick="testAlertChime()" title="Test Alert Chime"
+                            class="px-1.5 py-1.5 border-l border-slate-700/80 text-[10px] text-cyan-400 hover:bg-slate-800 transition active:scale-95">
+                            ▶
+                        </button>
+                    </div>
+
+                    <button onclick="copyNightCheckin()" title="Copy Night Check-in"
+                        class="px-2 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-semibold text-emerald-300 flex items-center gap-1 transition active:scale-95">
+                        <span>📋</span><span class="hidden sm:inline">Check-in</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Synced Mon - Sun Bar -->
+            <div id="global-day-bar" class="grid grid-cols-7 gap-1 bg-card/95 p-1 rounded-xl border border-slate-800">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Row 3: 5-Tab Navigation -->
+            <nav class="grid grid-cols-5 gap-1 bg-card/90 p-1 rounded-xl border border-slate-800" role="tablist">
+                <button onclick="switchTab('routine')" id="nav-routine" class="nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 bg-slate-800 text-white border border-slate-700 shadow-sm">
+                    <span class="text-emerald-400">⚡</span><span>Routine</span>
+                </button>
+                <button onclick="switchTab('water')" id="nav-water" class="nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-slate-200 border border-transparent">
+                    <span class="text-cyan-400">💧</span><span>Water</span>
+                </button>
+                <button onclick="switchTab('hair')" id="nav-hair" class="nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-slate-200 border border-transparent">
+                    <span class="text-violet-400">✨</span><span>Hair</span>
+                </button>
+                <button onclick="switchTab('food')" id="nav-food" class="nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-slate-200 border border-transparent">
+                    <span class="text-amber-400">🥤</span><span>Food</span>
+                </button>
+                <button onclick="switchTab('log')" id="nav-log" class="nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-slate-200 border border-transparent">
+                    <span class="text-rose-400">📊</span><span>Log</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-xl mx-auto px-3 pt-3.5">
+
+        <!-- ==================== TAB 1: ROUTINE ==================== -->
+        <section id="tab-routine" class="tab-panel space-y-3">
+            <!-- Day Progress Summary -->
+            <div class="bg-card p-3.5 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h2 id="routine-day-title" class="text-sm font-bold text-white">Monday</h2>
+                        <span id="routine-workout-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 truncate">
+                            Chest, Shoulders & Forearms
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="routine-progress-text" class="font-mono text-xs font-bold text-slate-200">0/11</span>
+                        <button onclick="resetTodayRoutine()" title="Reset Today's Checkmarks"
+                            class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="routine-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Accordion Cards -->
+            <div id="routine-cards" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: WATER (3.5L) ==================== -->
+        <section id="tab-water" class="tab-panel hidden space-y-3">
+            <div class="bg-card p-4 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="font-mono text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Daily Hydration</span>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="water-total-liters" class="font-mono text-2xl font-extrabold text-white">0.0</span>
+                            <span class="font-mono text-xs text-slate-400">/ 3.5 L</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="water-pct-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">0%</span>
+                        <button onclick="resetWater()" title="Reset Water"
+                            class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="water-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 7 Tappable 500ml Slots -->
+            <div id="water-checklist" class="space-y-2">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: HAIR & SKIN ==================== -->
+        <section id="tab-hair" class="tab-panel hidden space-y-3.5">
+            <!-- Mon-Sun Hair Schedule -->
+            <div class="bg-card rounded-2xl border border-slate-800 overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>💇‍♂️</span> Hair Schedule
+                    </h2>
+                    <span class="font-mono text-[10px] text-violet-400 uppercase">Mon – Sun</span>
+                </div>
+                <div id="hair-schedule-list" class="divide-y divide-slate-800/70">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Must Follow ONLY (No Intro, No Don'ts) -->
+            <div class="bg-card p-4 rounded-2xl border border-slate-800">
+                <h3 class="text-sm font-bold text-emerald-400 mb-3 flex items-center gap-2">
+                    <span>✅</span> Must Follow
+                </h3>
+                <ul class="space-y-2 text-xs sm:text-sm text-slate-300">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span><b class="text-white">Cold / normal water</b> only.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span><b class="text-white">Conditioner</b> on hair ends for 3 mins.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span><b class="text-white">Cotton t-shirt</b> pat dry (no rough rubbing).</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span><b class="text-white">Wide-tooth comb</b> only.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <span><b class="text-white">2–3 drops serum / aloe gel</b> on damp hair.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Dry Skin Routine -->
+            <div class="bg-card p-4 rounded-2xl border border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-cyan-400 flex items-center gap-2">
+                        <span>🧴</span> Dry Skin Routine
+                    </h3>
+                    <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">DRY SKIN</span>
+                </div>
+                <div class="space-y-2">
+                    <div class="p-3 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="font-mono text-[11px] font-bold text-amber-400 mb-1">01 · MORNING</div>
+                        <p class="text-xs sm:text-sm text-slate-200">Gentle Wash <span class="text-slate-500">→</span> Rich Moisturizer <span class="text-slate-500">→</span> <b class="text-white">SPF 50</b></p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="font-mono text-[11px] font-bold text-emerald-400 mb-1">02 · EVENING (POST-CRICKET)</div>
+                        <p class="text-xs sm:text-sm text-slate-200">Post-Cricket Face Wash <span class="text-slate-500">→</span> Light Moisturizer</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="font-mono text-[11px] font-bold text-violet-400 mb-1">03 · NIGHT</div>
+                        <p class="text-xs sm:text-sm text-slate-200">Gentle Wash <span class="text-slate-500">→</span> <b class="text-white">Thick Moisturizer</b></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: FOOD & SHAKE ==================== -->
+        <section id="tab-food" class="tab-panel hidden space-y-3.5">
+
+            <!-- Selected Day Header + Quick Shake Done Toggle -->
+            <div class="bg-card p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-2">
+                <div>
+                    <h2 id="food-day-heading" class="text-sm font-bold text-white">Monday Meal Plan</h2>
+                    <span id="food-morning-type" class="font-mono text-[10px] text-emerald-400">OATS SHAKE DAY</span>
+                </div>
+                <button id="shake-done-btn" onclick="toggleShakeDone()"
+                    class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 bg-bg border-slate-700 text-slate-300">
+                    <span>🥤</span>
+                    <span id="shake-done-label">Today's Shake</span>
+                </button>
+            </div>
+
+            <!-- Selected Day Meal Cards -->
+            <div id="food-meal-cards" class="space-y-2">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- 2-Min Budget Protein Shake Recipe Card -->
+            <div class="bg-gradient-to-br from-[#111827] to-[#17223B] p-4 rounded-2xl border border-amber-500/30">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span>🥤</span>
+                        <h3 class="text-sm font-extrabold text-white">2-Min Budget Protein Shake</h3>
+                    </div>
+                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        ~18–20g Protein
+                    </span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                    <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-bg/80 border border-slate-700/80 text-slate-200">4–5 tbsp Oats (40–50g)</span>
+                    <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-bg/80 border border-slate-700/80 text-slate-200">2 tbsp Peanuts / 1.5 tbsp PB</span>
+                    <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-bg/80 border border-slate-700/80 text-slate-200">1 Banana</span>
+                    <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-bg/80 border border-slate-700/80 text-slate-200">200 ml Milk / Water</span>
+                    <span class="font-mono text-[11px] px-2 py-1 rounded-lg bg-bg/80 border border-slate-700/80 text-slate-200">1–2 Dates (No sugar)</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-bg/65 border border-slate-800 text-xs text-slate-300 space-y-1">
+                    <div><b class="text-emerald-400">Oats Day:</b> Morning full shake + 2 Boiled Eggs.</div>
+                    <div><b class="text-cyan-400">Idli/Dosa Day:</b> 4:00 PM pre-cricket shake (skip oats).</div>
+                </div>
+            </div>
+
+            <!-- No-Cook Protein Hacks -->
+            <div class="bg-card p-4 rounded-2xl border border-slate-800">
+                <h3 class="text-xs font-mono uppercase tracking-wider font-bold text-emerald-400 mb-2.5">⚡ No-Cook Protein Hacks</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Pottukadalai</span>
+                            <span class="font-mono text-[10px] text-emerald-400 font-bold">~10g</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">50g · College pocket snack</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Paneer</span>
+                            <span class="font-mono text-[10px] text-emerald-400 font-bold">~18g</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">100g (2–3x/wk) · Tawa pepper</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Curd / Mor</span>
+                            <span class="font-mono text-[10px] text-cyan-400 font-bold">Daily</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Gut health + extra protein</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-white">Soya Chunks</span>
+                            <span class="font-mono text-[10px] text-amber-400 font-bold">~26g</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">50g · Dinner staple</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: LOG (STREAK, PHYSIQUE, CHECK-IN) ==================== -->
+        <section id="tab-log" class="tab-panel hidden space-y-3.5">
+
+            <!-- Streak Dashboard -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-card p-3 rounded-2xl border border-slate-800 text-center">
+                    <div class="font-mono text-[10px] text-slate-400 uppercase">Current</div>
+                    <div id="log-current-streak" class="font-mono text-xl font-extrabold text-amber-400 mt-1">🔥 0d</div>
+                </div>
+                <div class="bg-card p-3 rounded-2xl border border-slate-800 text-center">
+                    <div class="font-mono text-[10px] text-slate-400 uppercase">Best</div>
+                    <div id="log-best-streak" class="font-mono text-xl font-extrabold text-emerald-400 mt-1">🏆 0d</div>
+                </div>
+                <div class="bg-card p-3 rounded-2xl border border-slate-800 text-center">
+                    <div class="font-mono text-[10px] text-slate-400 uppercase">Today</div>
+                    <div id="log-today-score" class="font-mono text-xl font-extrabold text-cyan-400 mt-1">0%</div>
+                </div>
+            </div>
+
+            <!-- Upper Body & Glute Balance Dev Callout -->
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                <div class="font-mono text-[11px] font-bold text-emerald-400 mb-1">// PHYSIQUE_BALANCE_NOTE</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Shoulders, back, arms &amp; forearms get priority volume to build a broader V-taper frame. Heavy squats/lunges are reduced to keep glutes balanced while maintaining cricket agility.
+                </p>
+            </div>
+
+            <!-- Weekly Weight & Push-up Logger -->
+            <div class="bg-card p-4 rounded-2xl border border-slate-800 space-y-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <span>📈</span> Weekly Weight &amp; Push-up Log
+                </h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-mono text-[10px] text-slate-400 mb-1">WEIGHT (KG)</label>
+                        <input id="input-weight" type="number" step="0.1" placeholder="e.g. 58.5"
+                            class="w-full px-3 py-2 rounded-xl bg-bg border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] text-slate-400 mb-1">MAX PUSH-UPS (1 SET)</label>
+                        <input id="input-pushups" type="number" placeholder="e.g. 20"
+                            class="w-full px-3 py-2 rounded-xl bg-bg border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-mono text-[10px] text-slate-400 mb-1">HEIGHT / NOTE (OPTIONAL)</label>
+                    <input id="input-physique-note" type="text" placeholder="e.g. 5'8, forearms feeling stronger"
+                        class="w-full px-3 py-2 rounded-xl bg-bg border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="savePhysiqueLog()"
+                    class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition active:scale-[0.99]">
+                    + Save Weekly Entry
+                </button>
+
+                <!-- Saved History -->
+                <div id="physique-history-list" class="space-y-2 pt-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Live Night Check-in Preview & Copy -->
+            <div class="bg-card p-4 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span>📋</span> Night Check-in Preview
+                    </h3>
+                    <span class="font-mono text-[10px] text-cyan-400">LIVE SYNC</span>
+                </div>
+                <pre id="checkin-preview-box" class="p-3 rounded-xl bg-bg border border-slate-800 font-mono text-[11px] text-emerald-300 whitespace-pre-wrap leading-relaxed"></pre>
+                <input id="checkin-custom-note" type="text" oninput="updateCustomNote(this.value)" placeholder="Optional 1-line note (e.g. Missed evening cricket due to rain)"
+                    class="w-full px-3 py-2 rounded-xl bg-bg border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500">
+                <button onclick="copyNightCheckin()"
+                    class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <span>📋</span><span>Copy Night Check-in</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== TOAST BANNER ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl bg-card border border-emerald-500/50 text-emerald-300 font-mono text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 translate-y-3 text-center">
+        Notification
+    </div>
+
+    <script>
+        // ==================== STATIC CONFIGURATION ====================
+        const DAYS = [
+            { id: 'mon', short: 'Mon', full: 'Monday', workoutTitle: 'Chest, Shoulders & Forearms', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+            { id: 'tue', short: 'Tue', full: 'Tuesday', workoutTitle: 'Back, Biceps & Core', hairBadge: 'Oil + Shampoo', hairType: 'oil', hairRule: 'Oil (1hr before) + Sulfate-Free Shampoo + Conditioner', morningType: 'IDLI/DOSA + 4PM SHAKE' },
+            { id: 'wed', short: 'Wed', full: 'Wednesday', workoutTitle: 'Athletic Agility, Calves & Core', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+            { id: 'thu', short: 'Thu', full: 'Thursday', workoutTitle: 'Shoulders, Triceps & Forearms', hairBadge: 'Water + Aloe', hairType: 'plain', hairRule: 'Water Rinse + Aloe Gel / Serum', morningType: 'IDLI/DOSA + 4PM SHAKE' },
+            { id: 'fri', short: 'Fri', full: 'Friday', workoutTitle: 'Arms, Forearms & Batting Core', hairBadge: 'Oil + Shampoo', hairType: 'oil', hairRule: 'Oil (1hr before) + Sulfate-Free Shampoo + Conditioner', morningType: 'OATS SHAKE DAY' },
+            { id: 'sat', short: 'Sat', full: 'Saturday', workoutTitle: 'Upper Pump + Stamina', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+            { id: 'sun', short: 'Sun', full: 'Sunday', workoutTitle: 'Active Recovery / Match Day', hairBadge: 'Oil + Mild Wash', hairType: 'oil', hairRule: 'Oil (1hr before) + Mild Shampoo + Conditioner', morningType: 'IDLI/DOSA + 4PM SHAKE' }
+        ];
+
+        const WORKOUTS = {
+            mon: [
+                { id: 'm1', name: 'Slow-Tempo Push-ups', target: '4×12–15' },
+                { id: 'm2', name: 'Decline Push-ups', target: '3×10' },
+                { id: 'm3', name: 'Pike Push-ups', target: '3×10' },
+                { id: 'm4', name: 'Water-Bottle Wrist Curls', target: '3×20' },
+                { id: 'm5', name: 'Towel Grip Squeeze', target: '3×30s' }
+            ],
+            tue: [
+                { id: 't1', name: 'Backpack Rows', target: '4×15' },
+                { id: 't2', name: 'Towel Doorway Rows', target: '3×15' },
+                { id: 't3', name: 'Backpack Bicep Curls', target: '3×12' },
+                { id: 't4', name: 'Reverse Wrist Curls', target: '3×15' },
+                { id: 't5', name: 'Plank', target: '3×60s' }
+            ],
+            wed: [
+                { id: 'w1', name: 'Skipping / High Knees', target: '12 mins' },
+                { id: 'w2', name: 'Calf Raises', target: '4×25' },
+                { id: 'w3', name: 'Wall Sit (Low-Glute)', target: '3×40s' },
+                { id: 'w4', name: 'Russian Twists (Batting)', target: '3×20' },
+                { id: 'w5', name: 'Side Planks', target: '3×30s' }
+            ],
+            thu: [
+                { id: 'th1', name: 'Wide Push-ups', target: '4×15' },
+                { id: 'th2', name: 'Pike Push-ups', target: '3×12' },
+                { id: 'th3', name: 'Chair Dips', target: '3×12' },
+                { id: 'th4', name: 'Backpack Lateral Raises', target: '3×15' },
+                { id: 'th5', name: 'Forearm Towel Wringing', target: '3×30s' }
+            ],
+            fri: [
+                { id: 'f1', name: 'Diamond Push-ups', target: '3×10' },
+                { id: 'f2', name: 'Backpack Hammer Curls', target: '3×15' },
+                { id: 'f3', name: 'Chair Dips', target: '3×12' },
+                { id: 'f4', name: 'Wrist Curls', target: '3×20' },
+                { id: 'f5', name: 'Leg Raises + Mtn Climbers', target: '3×15 / 30s' }
+            ],
+            sat: [
+                { id: 's1', name: 'Push-ups (Max)', target: '3×Max' },
+                { id: 's2', name: 'Backpack Rows', target: '3×15' },
+                { id: 's3', name: 'Skipping', target: '15 mins' },
+                { id: 's4', name: 'Forearm Grip Holds', target: '3×40s' },
+                { id: 's5', name: 'Bicycle Crunches', target: '3×20' }
+            ],
+            sun: [
+                { id: 'su1', name: 'Cricket Match OR 15m Stretching + Forearm Mobility', target: 'Recovery' }
+            ]
+        };
+
+        const WATER_SLOTS = [
+            { id: 'w1', time: '05:30 AM', ml: 500, note: 'Wake up', calAlert: false },
+            { id: 'w2', time: '06:30 AM', ml: 500, note: 'Workout', calAlert: false },
+            { id: 'w3', time: '10:30 AM', ml: 500, note: 'Morning Break', calAlert: true },
+            { id: 'w4', time: '01:00 PM', ml: 500, note: 'Lunch', calAlert: true },
+            { id: 'w5', time: '04:00 PM', ml: 500, note: 'Back Home', calAlert: true },
+            { id: 'w6', time: '05:45 PM', ml: 500, note: 'Cricket', calAlert: false },
+            { id: 'w7', time: '07:00 PM', ml: 500, note: 'Dinner + Night', calAlert: true }
+        ];
+
+        const FOOD_PLAN = {
+            mon: {
+                morning: { time: '07:40 AM', items: ['Oats-Peanut Shake (Full) + 2 Boiled Eggs (~30g+ protein)'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Home Chicken / Soya / Dal + Veg + Curd', 'College Snack: 50g Pottukadalai'] },
+                evening: { time: '04:15 PM', items: ['1 Banana + Handful Roasted Peanuts'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa (or Chapati) + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            tue: {
+                morning: { time: '07:40 AM', items: ['2–3 Idli / Dosa / Idiyappam + 3 Boiled Eggs'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Dal + 100g Tawa Pepper Paneer + Veg + Curd', 'College Snack: 50g Pottukadalai'] },
+                evening: { time: '04:00 PM', items: ['Pre-Cricket Shake (Milk + Banana + Peanuts — skip oats)'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            wed: {
+                morning: { time: '07:40 AM', items: ['Oats-Peanut Shake (Full) + 2 Boiled Eggs'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Home Chicken / Dal + Greens + Curd', 'College Snack: 50g Pottukadalai'] },
+                evening: { time: '04:15 PM', items: ['Sprouts / Pottukadalai + 1 Banana'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa (or Chapati) + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            thu: {
+                morning: { time: '07:40 AM', items: ['2–3 Idli / Dosa / Idiyappam + 3 Boiled Eggs'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Dal + 100g Tawa Pepper Paneer + Curd', 'College Snack: 50g Pottukadalai'] },
+                evening: { time: '04:00 PM', items: ['Pre-Cricket Shake (Milk + Banana + Peanuts — skip oats)'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            fri: {
+                morning: { time: '07:40 AM', items: ['Oats-Peanut Shake (Full) + 2 Boiled Eggs'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Home Chicken / Soya + Veg + Curd', 'College Snack: 50g Pottukadalai'] },
+                evening: { time: '04:15 PM', items: ['1 Banana + Roasted Peanuts'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa (or Chapati) + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            sat: {
+                morning: { time: '07:40 AM', items: ['Oats-Peanut Shake (Full) + 2 Boiled Eggs'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Dal + 100g Tawa Paneer + Curd'] },
+                evening: { time: '04:15 PM', items: ['Pottukadalai + Peanuts / Banana'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            },
+            sun: {
+                morning: { time: '07:45 AM', items: ['Idli / Dosa / Idiyappam + 3 Eggs / Omelette'] },
+                afternoon: { time: '01:00 PM', items: ['Rice + Home Chicken Gravy + Veg + Curd'] },
+                evening: { time: '04:00 PM', items: ['Pre-Cricket / Recovery Shake (Milk + Banana + Peanuts)'] },
+                night: { time: '07:00 PM', items: ['Rice / Dosa + 50g Soya Chunks + 2 Eggs', 'Carrot + Mor / Curd'] }
+            }
+        };
+
+        const SCHEDULED_ALERTS = [
+            { hm: '05:30', title: '💧 Wake Up & 500ml Water' },
+            { hm: '06:00', title: '💪 Home Workout + Cricket Drills' },
+            { hm: '08:15', title: '🚌 Leave for College (Sharp 8:15 AM)' },
+            { hm: '10:30', title: '💧 Water Alert #1 (500ml — Morning Break)' },
+            { hm: '13:00', title: '💧 Water Alert #2 (500ml — Lunch)' },
+            { hm: '16:00', title: '💧 Water Alert #3 (500ml — Back Home)' },
+            { hm: '17:00', title: '🏏 Cricket Practice Time' },
+            { hm: '19:00', title: '💧 Water Alert #4 + Light Dinner' },
+            { hm: '20:00', title: '📵 Project Deep Work — Zero Reels!' },
+            { hm: '22:30', title: '😴 Night Skin Care + Phone OFF & Sleep' }
+        ];
+
+        // ==================== DATE & STATE HELPERS ====================
+        const STORAGE_KEY = 'routine_os_v3_data';
+        const dayIndexMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+        function getTodayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDateKeyOffset(daysBack) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysBack);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        const todayKey = getTodayKey();
+        const todayWeekday = dayIndexMap[new Date().getDay()];
+
+        let appData = {
+            alertsEnabled: false,
+            bestStreak: 0,
+            physiqueLogs: [],
+            customNote: '',
+            days: {} // keyed by YYYY-MM-DD
+        };
+
+        function getDayRecord(dateKey = todayKey) {
+            if (!appData.days[dateKey]) {
+                appData.days[dateKey] = {
+                    slots: {},
+                    exercises: {},
+                    reps: {},
+                    water: {},
+                    shakeDone: false,
+                    pomodoros: 0
+                };
+            }
+            return appData.days[dateKey];
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appData = {
+                        alertsEnabled: !!parsed.alertsEnabled,
+                        bestStreak: parsed.bestStreak || 0,
+                        physiqueLogs: Array.isArray(parsed.physiqueLogs) ? parsed.physiqueLogs : [],
+                        customNote: parsed.customNote || '',
+                        days: parsed.days || {}
+                    };
+                }
+            } catch (e) {
+                console.error('Load error:', e);
+            }
+            getDayRecord(todayKey);
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+
+        let selectedDay = todayWeekday;
+        let openSlotId = null;
+        let lastTriggeredMinute = '';
+
+        // ==================== POMODORO TIMER ENGINE ====================
+        let pomoState = {
+            mode: 'focus', // 'focus' (45m) | 'break' (10m)
+            secondsLeft: 45 * 60,
+            running: false,
+            intervalId: null
+        };
+
+        function formatPomo(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updatePomoDisplayOnly() {
+            const disp = document.getElementById('pomo-time-display');
+            if (disp) disp.textContent = formatPomo(pomoState.secondsLeft);
+            const btn = document.getElementById('pomo-start-btn');
+            if (btn) btn.textContent = pomoState.running ? '⏸ Pause' : '▶ Start';
+            const sess = document.getElementById('pomo-sessions-badge');
+            if (sess) {
+                const rec = getDayRecord(todayKey);
+                sess.textContent = `Sessions: ${rec.pomodoros}/2`;
+            }
+        }
+
+        function setPomoMode(mode, e) {
+            if (e) e.stopPropagation();
+            if (pomoState.intervalId) clearInterval(pomoState.intervalId);
+            pomoState.running = false;
+            pomoState.mode = mode;
+            pomoState.secondsLeft = mode === 'focus' ? 45 * 60 : 10 * 60;
+            renderRoutine();
+        }
+
+        function togglePomo(e) {
+            if (e) e.stopPropagation();
+            if (pomoState.running) {
+                clearInterval(pomoState.intervalId);
+                pomoState.running = false;
+                updatePomoDisplayOnly();
+            } else {
+                pomoState.running = true;
+                updatePomoDisplayOnly();
+                pomoState.intervalId = setInterval(() => {
+                    pomoState.secondsLeft--;
+                    if (pomoState.secondsLeft <= 0) {
+                        clearInterval(pomoState.intervalId);
+                        pomoState.running = false;
+                        playChime();
+                        if (pomoState.mode === 'focus') {
+                            const rec = getDayRecord(todayKey);
+                            rec.pomodoros = (rec.pomodoros || 0) + 1;
+                            saveData();
+                            showToast('🎉 Focus 45m Done! Take a 10m Break + Water.', 4500);
+                            pomoState.mode = 'break';
+                            pomoState.secondsLeft = 10 * 60;
+                            renderLog();
+                        } else {
+                            showToast('⚡ 10m Break Over! Back to Deep Work.', 4000);
+                            pomoState.mode = 'focus';
+                            pomoState.secondsLeft = 45 * 60;
+                        }
+                        renderRoutine();
+                    } else {
+                        updatePomoDisplayOnly();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomo(e) {
+            if (e) e.stopPropagation();
+            if (pomoState.intervalId) clearInterval(pomoState.intervalId);
+            pomoState.running = false;
+            pomoState.secondsLeft = pomoState.mode === 'focus' ? 45 * 60 : 10 * 60;
+            updatePomoDisplayOnly();
+        }
+
+        // ==================== STREAK & STATS ENGINE ====================
+        function getSlotCountForDay(dayId) {
+            return dayId === 'sun' ? 10 : 11;
+        }
+
+        function isDayQualified(dateKey) {
+            const rec = appData.days[dateKey];
+            if (!rec) return false;
+            const doneSlots = Object.values(rec.slots || {}).filter(Boolean).length;
+            return doneSlots >= 5; // >= ~50% of daily routine
+        }
+
+        function computeStreaks() {
+            let streak = 0;
+            // Check if today is qualified; if not yet, start checking from yesterday
+            let offset = isDayQualified(todayKey) ? 0 : 1;
+            while (offset < 365) {
+                const key = getDateKeyOffset(offset);
+                if (isDayQualified(key)) {
+                    streak++;
+                    offset++;
+                } else {
+                    break;
+                }
+            }
+            if (streak > appData.bestStreak) {
+                appData.bestStreak = streak;
+                saveData();
+            }
+            return { current: streak, best: appData.bestStreak };
+        }
+
+        function getTodayWaterLiters() {
+            const rec = getDayRecord(todayKey);
+            const ml = WATER_SLOTS.reduce((acc, s) => acc + (rec.water[s.id] ? s.ml : 0), 0);
+            return (ml / 1000).toFixed(1);
+        }
+
+        function getTodayScorePct() {
+            const rec = getDayRecord(todayKey);
+            const total = getSlotCountForDay(todayWeekday);
+            const done = Object.values(rec.slots || {}).filter(Boolean).length;
+            return Math.min(100, Math.round((done / total) * 100));
+        }
+
+        // ==================== TOAST & WEB AUDIO ====================
+        let toastTimer = null;
+        function showToast(msg, duration = 2600) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-3');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-3');
+            }, duration);
+        }
+
+        function playChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.11 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.11);
+                    osc.stop(ctx.currentTime + idx * 0.11 + 0.38);
+                });
+            } catch (e) {
+                console.error('Chime error:', e);
+            }
+        }
+
+        function toggleAlerts() {
+            appData.alertsEnabled = !appData.alertsEnabled;
+            saveData();
+            updateAlertsUI();
+            if (appData.alertsEnabled) {
+                playChime();
+                showToast('🔔 Live In-App Alerts: ON');
+            } else {
+                showToast('🔕 Live Alerts: OFF');
+            }
+        }
+
+        function testAlertChime() {
+            playChime();
+            showToast('🔔 Routine OS Chime Active!');
+        }
+
+        function updateAlertsUI() {
+            const txt = document.getElementById('alerts-status-text');
+            const btn = document.getElementById('alerts-toggle-btn');
+            if (appData.alertsEnabled) {
+                txt.textContent = 'ON';
+                btn.classList.remove('text-slate-300');
+                btn.classList.add('text-emerald-400', 'bg-emerald-500/10');
+            } else {
+                txt.textContent = 'OFF';
+                btn.classList.remove('text-emerald-400', 'bg-emerald-500/10');
+                btn.classList.add('text-slate-300');
+            }
+        }
+
+        // ==================== LIVE CLOCK & STATUS BADGE ====================
+        function updateClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const hm = `${hh}:${mm}`;
+            document.getElementById('live-clock').textContent = `${hh}:${mm}:${ss}`;
+
+            const m = now.getHours() * 60 + now.getMinutes();
+            let status = 'SLEEP';
+            if (m >= 330 && m < 360) status = 'WAKE UP';
+            else if (m >= 360 && m < 420) status = 'WORKOUT';
+            else if (m >= 420 && m < 495) status = 'MORNING PREP';
+            else if (m >= 495 && m < 540) status = 'TRAVEL';
+            else if (m >= 540 && m < 915) status = 'COLLEGE';
+            else if (m >= 915 && m < 960) status = 'TRAVEL';
+            else if (m >= 960 && m < 1020) status = 'PRE-CRICKET';
+            else if (m >= 1020 && m < 1110) status = 'CRICKET';
+            else if (m >= 1140 && m < 1185) status = 'DINNER';
+            else if (m >= 1200 && m < 1335) status = 'DEEP WORK';
+            else if (m >= 1335 || m < 330) status = 'SLEEP';
+            document.getElementById('status-badge').textContent = status;
+
+            if (appData.alertsEnabled && lastTriggeredMinute !== hm) {
+                const match = SCHEDULED_ALERTS.find(a => a.hm === hm);
+                if (match) {
+                    lastTriggeredMinute = hm;
+                    playChime();
+                    showToast(match.title, 6000);
+                }
+            }
+        }
+
+        // ==================== .ICS CALENDAR EXPORT ====================
+        function exportICS() {
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+
+            const events = [
+                { start: '053000', end: '060000', summary: '💧 Wake Up + 500ml Water', desc: 'Brush -> 500ml Water -> 2 mins Light Stretching' },
+                { start: '060000', end: '070000', summary: '💪 Home Workout + Cricket Drills', desc: 'Upper Body / Forearms Lean Bulk + 15m Cricket Drills + 500ml Water' },
+                { start: '081500', end: '090000', summary: '🚌 Leave for College (8:15 AM Sharp)', desc: '45m Travel • Zero Reels on bus' },
+                { start: '103000', end: '103500', summary: '💧 Water Alert #1 (500ml)', desc: 'College Morning Break Hydration + 50g Pottukadalai' },
+                { start: '130000', end: '130500', summary: '💧 Water Alert #2 (500ml)', desc: 'Lunch Hydration' },
+                { start: '160000', end: '160500', summary: '💧 Water Alert #3 (500ml)', desc: 'Back Home Hydration + Pre-Cricket Fuel' },
+                { start: '170000', end: '183000', summary: '🏏 Cricket Practice', desc: 'Cricket Practice + 500ml Water + Face Wash' },
+                { start: '190000', end: '194500', summary: '💧 Water Alert #4 + Light Dinner', desc: 'Rice/Dosa + 50g Soya + 2 Eggs + Carrot + Mor + Water' },
+                { start: '200000', end: '221500', summary: '📵 Project Deep Work (Reels Killer)', desc: '45+10 Pomodoro Sessions • Phone in another room' },
+                { start: '223000', end: '224500', summary: '😴 Night Skin Care + Phone OFF & Sleep', desc: 'Dry Skin Moisturizer -> Sleep by 10:30 PM' }
+            ];
+
+            let ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Routine OS//v3.0//EN',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH'
+            ];
+
+            events.forEach((ev, idx) => {
+                ics.push(
+                    'BEGIN:VEVENT',
+                    `UID:routine-os-v3-${idx}@local`,
+                    `DTSTART:${dateStr}T${ev.start}`,
+                    `DTEND:${dateStr}T${ev.end}`,
+                    'RRULE:FREQ=DAILY',
+                    `SUMMARY:${ev.summary}`,
+                    `DESCRIPTION:${ev.desc}`,
+                    'BEGIN:VALARM',
+                    'TRIGGER:-PT0M',
+                    'ACTION:DISPLAY',
+                    `DESCRIPTION:${ev.summary}`,
+                    'END:VALARM',
+                    'END:VEVENT'
+                );
+            });
+
+            ics.push('END:VCALENDAR');
+
+            const blob = new Blob([ics.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'routine_os_v3.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('📅 routine_os_v3.ics downloaded! Tap to import.');
+        }
+
+        // ==================== NIGHT CHECK-IN BUILDER & COPY ====================
+        function buildNightCheckinText() {
+            const rec = getDayRecord(todayKey);
+            const totalSlots = getSlotCountForDay(todayWeekday);
+            const doneSlots = Object.values(rec.slots || {}).filter(Boolean).length;
+            const waterL = getTodayWaterLiters();
+            const workoutDone = !!rec.slots['r2'];
+            const streaks = computeStreaks();
+            const latest = appData.physiqueLogs[0];
+
+            let line1 = `📅 Night Check-in (${todayKey}) | 🔥 Streak: ${streaks.current}d`;
+            let line2 = `✅ Routine: ${doneSlots}/${totalSlots} | 💧 Water: ${waterL}/3.5L`;
+            let line3 = `💪 Workout: ${workoutDone ? 'Done' : 'Missed'} | 🥤 Shake: ${rec.shakeDone ? 'Done' : 'No'} | 🍅 Focus: ${rec.pomodoros || 0}x45m`;
+            let line4Parts = [];
+            if (latest) line4Parts.push(`⚖️ ${latest.weight}kg / ${latest.pushups} push-ups`);
+            if (appData.customNote.trim()) line4Parts.push(`📝 ${appData.customNote.trim()}`);
+            let line4 = line4Parts.length ? line4Parts.join(' | ') : '📝 Ready for tomorrow!';
+
+            return `${line1}\n${line2}\n${line3}\n${line4}`;
+        }
+
+        function copyNightCheckin() {
+            const text = buildNightCheckinText();
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast('📋 Night Check-in Copied! Paste in chat.');
+                } else {
+                    showToast('📋 Copy failed — view in Log tab.');
+                }
+            } catch (e) {
+                showToast('📋 Check Log tab to copy manually.');
+            }
+        }
+
+        // ==================== ROUTINE SLOTS BUILDER ====================
+        function buildRoutineSlots(dayObj) {
+            const isSun = dayObj.id === 'sun';
+            const rec = getDayRecord(todayKey);
+            const exList = WORKOUTS[dayObj.id] || [];
+
+            const workoutHTML = `
+                <div class="space-y-2">
+                    <div class="p-2.5 rounded-xl bg-bg/75 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[10px] font-bold text-emerald-400 uppercase">${dayObj.workoutTitle}</span>
+                            <span class="font-mono text-[10px] text-slate-500">Tap to tick</span>
+                        </div>
+                        ${exList.map(ex => {
+                            const exDone = !!rec.exercises[ex.id];
+                            const repVal = rec.reps[ex.id] || '';
+                            return `
+                                <div class="flex items-center justify-between gap-2 py-1 border-t border-slate-800/70 first:border-t-0">
+                                    <button onclick="toggleExercise(event, '${ex.id}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                                        <span class="w-4 h-4 rounded flex items-center justify-center shrink-0 border text-[10px] transition
+                                            ${exDone ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600 text-transparent'}">✓</span>
+                                        <span class="text-xs truncate ${exDone ? 'line-through text-slate-500' : 'text-slate-200'}">${ex.name} <span class="font-mono text-[10px] text-slate-400">(${ex.target})</span></span>
+                                    </button>
+                                    <input type="text" value="${repVal}" placeholder="reps" onclick="event.stopPropagation()" oninput="saveExRep('${ex.id}', this.value)"
+                                        class="w-14 px-1.5 py-0.5 rounded bg-card border border-slate-700 font-mono text-[10px] text-cyan-300 text-center focus:outline-none focus:border-emerald-500">
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-xs">
+                        <span class="text-slate-200">🏏 Cricket Drills</span>
+                        <span class="font-mono text-[11px] text-slate-400">15 mins</span>
+                    </div>
+                    <div class="flex items-center gap-2 p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-300">
+                        <span>💧</span><span>500 ml Water</span>
+                    </div>
+                </div>
+            `;
+
+            const pomoHTML = `
+                <div class="space-y-2.5">
+                    <!-- Embedded Interactive 45+10 Pomodoro Timer -->
+                    <div onclick="event.stopPropagation()" class="p-3 rounded-xl bg-bg border border-violet-500/35 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1">
+                                <button onclick="setPomoMode('focus', event)"
+                                    class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold transition ${pomoState.mode === 'focus' ? 'bg-emerald-500 text-slate-950' : 'bg-card text-slate-400 hover:text-white'}">
+                                    Focus 45m
+                                </button>
+                                <button onclick="setPomoMode('break', event)"
+                                    class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold transition ${pomoState.mode === 'break' ? 'bg-cyan-500 text-slate-950' : 'bg-card text-slate-400 hover:text-white'}">
+                                    Break 10m
+                                </button>
+                            </div>
+                            <span id="pomo-sessions-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25">
+                                Sessions: ${rec.pomodoros || 0}/2
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <div id="pomo-time-display" class="font-mono text-3xl font-extrabold tracking-tight text-white">
+                                ${formatPomo(pomoState.secondsLeft)}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button id="pomo-start-btn" onclick="togglePomo(event)"
+                                    class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition active:scale-95">
+                                    ${pomoState.running ? '⏸ Pause' : '▶ Start'}
+                                </button>
+                                <button onclick="resetPomo(event)"
+                                    class="px-2.5 py-2 rounded-xl bg-card hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition active:scale-95">
+                                    ↺
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clean Timeline -->
+                    <div class="space-y-1.5 text-xs">
+                        <div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-300 font-medium">📵 Phone away — Zero Reels!</div>
+                        <div class="flex justify-between p-2 rounded-lg bg-bg/70 border border-slate-800 text-slate-200">
+                            <span>⚡ Session 1</span><span class="font-mono text-[11px] text-emerald-400">20:00 – 20:45</span>
+                        </div>
+                        <div class="flex justify-between p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">
+                            <span>☕ 10m Break + 💧 250 ml Water</span><span class="font-mono text-[11px]">20:45 – 20:55</span>
+                        </div>
+                        <div class="flex justify-between p-2 rounded-lg bg-bg/70 border border-slate-800 text-slate-200">
+                            <span>⚡ Session 2</span><span class="font-mono text-[11px] text-emerald-400">20:55 – 21:40</span>
+                        </div>
+                        <div class="flex justify-between p-2 rounded-lg bg-bg/70 border border-slate-800 text-slate-300">
+                            <span>✅ Wrap-up</span><span class="font-mono text-[11px] text-slate-400">21:40 – 22:15</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const slots = [
+                {
+                    id: 'r1', time: '05:30 - 06:00', title: 'Wake Up & Hydrate', tag: '500ml', tagColor: 'cyan',
+                    body: `
+                        <div class="space-y-1.5 text-xs sm:text-sm">
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🪥 Brush <span class="text-slate-500 mx-1">→</span> <b class="text-cyan-400">💧 500 ml Water</b></div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🧘 2 mins Light Stretching</div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'r2', time: '06:00 - 07:00', title: 'Home Workout + Cricket Drills', tag: isSun ? 'Recovery' : 'Lean Bulk', tagColor: 'emerald',
+                    body: workoutHTML
+                },
+                {
+                    id: 'r3', time: '07:00 - 08:15', title: 'Morning Prep', tag: dayObj.hairBadge, tagColor: dayObj.hairType === 'oil' ? 'violet' : 'slate',
+                    body: `
+                        <div class="space-y-1.5 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-bg/70 border border-slate-800">
+                                <span class="text-slate-200"><b class="font-mono text-slate-500 mr-1">1.</b>🚿 Daily Bath</span>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/25">${dayObj.hairBadge}</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">
+                                <b class="font-mono text-slate-500 mr-1">2.</b>🧴 Morning Skin Care <span class="text-xs text-slate-400">(Dry Skin: Gentle Wash → Rich Moisturizer → SPF 50)</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">
+                                <b class="font-mono text-slate-500 mr-1">3.</b>🍳 Breakfast <span class="text-xs text-amber-300">(See Food tab)</span>
+                            </div>
+                        </div>
+                    `
+                }
+            ];
+
+            if (isSun) {
+                slots.push(
+                    {
+                        id: 'r4', time: '08:30 - 12:30', title: 'Cricket Match / Deep Work', tag: 'Sunday', tagColor: 'amber',
+                        body: `<div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-xs text-slate-200">🏏 Sunday Cricket Match OR uninterrupted Deep Work session.</div>`
+                    },
+                    {
+                        id: 'r5', time: '13:00 - 16:00', title: 'Lunch + 30m Power Nap + Planning', tag: 'Reset', tagColor: 'cyan',
+                        body: `<div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-xs text-slate-200">🍱 Lunch → 😴 30m Power Nap → 📝 Next week planning.</div>`
+                    }
+                );
+            } else {
+                slots.push(
+                    {
+                        id: 'r4', time: '08:15 - 09:00', title: 'Travel to College (45 mins)', tag: '8:15 Sharp', tagColor: 'amber',
+                        body: `<div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-xs text-slate-200">🚌 Leave at 8:15 AM sharp • No Reels on bus/travel</div>`
+                    },
+                    {
+                        id: 'r5', time: '09:00 - 15:15', title: 'College', tag: 'No Junk', tagColor: 'amber',
+                        body: `
+                            <div class="space-y-1.5 text-xs">
+                                <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-300">🚫 No Junk Food / Bakery</div>
+                                <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">💧 1.5L Water across breaks + 1:00 PM Lunch</div>
+                            </div>
+                        `
+                    },
+                    {
+                        id: 'r6', time: '15:15 - 16:00', title: 'Travel Home (45 mins)', tag: 'Commute', tagColor: 'slate',
+                        body: `<div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-xs text-slate-200">🚌 Reach home by 4:00 PM</div>`
+                    }
+                );
+            }
+
+            slots.push(
+                {
+                    id: 'r7', time: '16:00 - 17:00', title: 'Rest + Pre-Cricket Fuel', tag: 'Fuel', tagColor: 'amber',
+                    body: `
+                        <div class="space-y-1.5 text-xs">
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🛋️ 20 mins Fresh-up &amp; Rest</div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🥤 Quick Shake / Banana + Peanuts <span class="text-amber-300">(Must on Idli/Dosa mornings)</span></div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'r8', time: '17:00 - 18:30', title: 'Cricket Practice', tag: '500ml', tagColor: 'emerald',
+                    body: `
+                        <div class="grid grid-cols-1 gap-1.5 text-xs">
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🏏 Cricket Practice</div>
+                            <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">💧 500 ml Water</div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🧼 Face Wash (sweat &amp; dust wash)</div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'r9', time: '19:00 - 19:45', title: 'Light Dinner', tag: 'Protein', tagColor: 'amber',
+                    body: `
+                        <div class="space-y-1.5 text-xs">
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🍽️ Rice / Dosa (or Chapati)</div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">💪 <b class="text-emerald-400">50g Soya Chunks + 2 Eggs</b></div>
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🥕 Carrot + Mor / Curd</div>
+                            <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">💧 250 ml Water (20 mins apram)</div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'r10', time: '20:00 - 22:15', title: 'Project Deep Work (Reels Killer)', tag: '45+10 Pomo', tagColor: 'violet',
+                    body: pomoHTML
+                },
+                {
+                    id: 'r11', time: '22:15 - 22:30', title: 'Night Skin Care & Sleep', tag: 'Sleep', tagColor: 'slate',
+                    body: `
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-bg/70 border border-slate-800 text-slate-200">🧴 Night Skin Care (Dry Skin: Gentle Wash → Moisturizer)</div>
+                            <button onclick="event.stopPropagation(); copyNightCheckin()"
+                                class="w-full py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 font-semibold transition active:scale-95">
+                                📋 Copy Night Check-in
+                            </button>
+                            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-semibold">📵 Phone OFF by 10:30 PM → Sleep</div>
+                        </div>
+                    `
+                }
+            );
+
+            return slots;
+        }
+
+        function getTagClasses(color) {
+            const map = {
+                emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+                cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/25',
+                violet: 'bg-violet-500/15 text-violet-300 border-violet-500/25',
+                amber: 'bg-amber-500/15 text-amber-300 border-amber-500/25',
+                slate: 'bg-slate-800 text-slate-300 border-slate-700'
+            };
+            return map[color] || map.slate;
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderDayBar() {
+            document.getElementById('global-day-bar').innerHTML = DAYS.map(d => {
+                const isSelected = d.id === selectedDay;
+                const isToday = d.id === todayWeekday;
+                return `
+                    <button onclick="selectDay('${d.id}')"
+                        class="py-1.5 rounded-lg flex flex-col items-center justify-center transition-all
+                        ${isSelected ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-800/70 font-medium'}">
+                        <span class="text-[11px]">${d.short}</span>
+                        <span class="w-1 h-1 rounded-full mt-0.5 ${isToday ? (isSelected ? 'bg-slate-950' : 'bg-emerald-400') : 'bg-transparent'}"></span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderRoutine() {
+            const dayObj = DAYS.find(d => d.id === selectedDay);
+            const slots = buildRoutineSlots(dayObj);
+            const rec = getDayRecord(todayKey);
+
+            document.getElementById('routine-day-title').textContent = dayObj.full;
+            document.getElementById('routine-workout-badge').textContent = dayObj.workoutTitle;
+
+            const doneCount = slots.filter(s => rec.slots[s.id]).length;
+            const pct = Math.round((doneCount / slots.length) * 100);
+            document.getElementById('routine-progress-text').textContent = `${doneCount}/${slots.length}`;
+            document.getElementById('routine-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('routine-cards').innerHTML = slots.map(slot => {
+                const isDone = !!rec.slots[slot.id];
+                const isOpen = openSlotId === slot.id;
+                return `
+                    <div class="rounded-2xl border transition-all duration-200 overflow-hidden
+                        ${isDone ? 'bg-card/55 border-emerald-500/30' : 'bg-card border-slate-800 hover:border-slate-700'}">
+                        <div onclick="toggleSlot('${slot.id}')" class="p-3.5 flex items-center gap-3 cursor-pointer select-none">
+                            <button onclick="toggleRoutineCheck(event, '${slot.id}')" aria-label="Mark done"
+                                class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-all
+                                ${isDone ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-700 bg-bg hover:border-emerald-400 text-transparent'}">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </button>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-[11px] font-bold ${isDone ? 'text-slate-500' : 'text-emerald-400'}">${slot.time}</span>
+                                    <span class="font-mono text-[9px] px-1.5 py-0.5 rounded border ${getTagClasses(slot.tagColor)} truncate">${slot.tag}</span>
+                                </div>
+                                <h3 class="text-sm font-semibold mt-0.5 truncate ${isDone ? 'line-through text-slate-500' : 'text-slate-100'}">${slot.title}</h3>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 text-emerald-400' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content ${isOpen ? 'open' : ''}">
+                            <div class="accordion-inner">
+                                <div class="px-3.5 pb-3.5 pt-1 border-t border-slate-800/80">${slot.body}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderWater() {
+            const rec = getDayRecord(todayKey);
+            let totalMl = 0;
+
+            document.getElementById('water-checklist').innerHTML = WATER_SLOTS.map(slot => {
+                const isDone = !!rec.water[slot.id];
+                if (isDone) totalMl += slot.ml;
+                return `
+                    <div onclick="toggleWater('${slot.id}')"
+                        class="p-3.5 rounded-2xl border cursor-pointer transition-all flex items-center justify-between gap-2 active:scale-[0.99]
+                        ${isDone ? 'bg-cyan-950/30 border-cyan-500/40' : 'bg-card border-slate-800 hover:border-slate-700'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0
+                                ${isDone ? 'bg-cyan-500 text-slate-950' : 'bg-bg border border-slate-800 text-cyan-400'}">
+                                ${isDone ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : `💧`}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center flex-wrap gap-1.5">
+                                    <span class="font-mono text-xs font-bold ${isDone ? 'text-cyan-300' : 'text-white'}">${slot.time}</span>
+                                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-semibold">500 ml</span>
+                                    ${slot.calAlert ? `<span class="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">🔔 Cal Alert</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5 truncate">${slot.note}</p>
+                            </div>
+                        </div>
+                        <span class="font-mono text-[10px] font-bold shrink-0 ${isDone ? 'text-cyan-400' : 'text-slate-500'}">${isDone ? 'DONE' : 'TAP'}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.min(100, Math.round((totalMl / 3500) * 100));
+            document.getElementById('water-total-liters').textContent = (totalMl / 1000).toFixed(1);
+            document.getElementById('water-pct-badge').textContent = `${pct}%`;
+            document.getElementById('water-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderHair() {
+            document.getElementById('hair-schedule-list').innerHTML = DAYS.map(d => {
+                const isSelected = d.id === selectedDay;
+                const badgeStyle = d.hairType === 'oil'
+                    ? 'bg-violet-500/15 text-violet-300 border-violet-500/30'
+                    : 'bg-slate-800 text-slate-300 border-slate-700';
+                return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-2 ${isSelected ? 'bg-emerald-500/10 border-l-2 border-l-emerald-400' : ''}">
+                        <div class="min-w-0">
+                            <span class="text-xs sm:text-sm font-bold ${isSelected ? 'text-emerald-400' : 'text-white'}">${d.full}</span>
+                            <p class="text-xs text-slate-400 mt-0.5">${d.hairRule}</p>
+                        </div>
+                        <span class="font-mono text-[10px] font-semibold px-2 py-1 rounded-lg border shrink-0 ${badgeStyle}">${d.hairBadge}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFood() {
+            const dayObj = DAYS.find(d => d.id === selectedDay);
+            const plan = FOOD_PLAN[selectedDay];
+            const rec = getDayRecord(todayKey);
+
+            document.getElementById('food-day-heading').textContent = `${dayObj.full} Meal Plan`;
+            document.getElementById('food-morning-type').textContent = dayObj.morningType;
+
+            const shakeBtn = document.getElementById('shake-done-btn');
+            const shakeLabel = document.getElementById('shake-done-label');
+            if (rec.shakeDone) {
+                shakeBtn.className = 'px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95 bg-emerald-500/20 border-emerald-500/50 text-emerald-300';
+                shakeLabel.textContent = 'Shake Done ✓';
+            } else {
+                shakeBtn.className = 'px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 bg-bg border-slate-700 text-slate-300';
+                shakeLabel.textContent = "Today's Shake";
+            }
+
+            const meals = [
+                { label: 'Morning', icon: '🍳', accent: 'text-amber-400', dot: 'bg-amber-400', data: plan.morning },
+                { label: 'Afternoon', icon: '🍱', accent: 'text-emerald-400', dot: 'bg-emerald-400', data: plan.afternoon },
+                { label: 'Evening', icon: '🥤', accent: 'text-cyan-400', dot: 'bg-cyan-400', data: plan.evening },
+                { label: 'Night', icon: '🍽️', accent: 'text-violet-400', dot: 'bg-violet-400', data: plan.night }
+            ];
+
+            document.getElementById('food-meal-cards').innerHTML = meals.map(m => `
+                <div class="bg-card p-3.5 rounded-2xl border border-slate-800">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h4 class="text-xs sm:text-sm font-bold ${m.accent}">${m.icon} ${m.label}</h4>
+                        <span class="font-mono text-[11px] text-slate-400">${m.data.time}</span>
+                    </div>
+                    <ul class="space-y-1 text-xs sm:text-sm text-slate-200">
+                        ${m.data.items.map(item => `
+                            <li class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full ${m.dot} mt-1.5 shrink-0"></span>
+                                <span>${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function renderLog() {
+            const streaks = computeStreaks();
+            const scorePct = getTodayScorePct();
+
+            document.getElementById('header-streak-pill').textContent = `🔥 ${streaks.current}d`;
+            document.getElementById('log-current-streak').textContent = `🔥 ${streaks.current}d`;
+            document.getElementById('log-best-streak').textContent = `🏆 ${streaks.best}d`;
+            document.getElementById('log-today-score').textContent = `${scorePct}%`;
+
+            document.getElementById('checkin-preview-box').textContent = buildNightCheckinText();
+            const noteInput = document.getElementById('checkin-custom-note');
+            if (document.activeElement !== noteInput) noteInput.value = appData.customNote;
+
+            const listEl = document.getElementById('physique-history-list');
+            if (!appData.physiqueLogs.length) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-2 font-mono">No weekly entries yet.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = appData.physiqueLogs.map((entry, idx) => {
+                const prev = appData.physiqueLogs[idx + 1];
+                let wDelta = '';
+                let pDelta = '';
+                if (prev) {
+                    const dw = (parseFloat(entry.weight) - parseFloat(prev.weight)).toFixed(1);
+                    const dp = parseInt(entry.pushups) - parseInt(prev.pushups);
+                    wDelta = `<span class="font-mono text-[10px] ${dw >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${dw >= 0 ? '+' : ''}${dw}kg)</span>`;
+                    pDelta = `<span class="font-mono text-[10px] ${dp >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${dp >= 0 ? '+' : ''}${dp})</span>`;
+                }
+                return `
+                    <div class="p-3 rounded-xl bg-bg/75 border border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center flex-wrap gap-2">
+                                <span class="font-mono text-[10px] text-slate-400">${entry.date}</span>
+                                <span class="font-mono text-xs font-bold text-white">${entry.weight} kg ${wDelta}</span>
+                                <span class="font-mono text-xs font-bold text-cyan-300">${entry.pushups} push-ups ${pDelta}</span>
+                            </div>
+                            ${entry.note ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${entry.note}</p>` : ''}
+                        </div>
+                        <button onclick="deletePhysiqueLog('${entry.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 transition" title="Delete">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== INTERACTIONS ====================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-slate-200 border border-transparent';
+            });
+            const active = document.getElementById(`nav-${tab}`);
+            active.className = 'nav-btn py-2 px-1 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 bg-slate-800 text-white border border-slate-700 shadow-sm';
+
+            if (tab === 'log') renderLog();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectDay(dayId) {
+            selectedDay = dayId;
+            openSlotId = null;
+            renderDayBar();
+            renderRoutine();
+            renderHair();
+            renderFood();
+        }
+
+        function toggleSlot(slotId) {
+            openSlotId = (openSlotId === slotId) ? null : slotId;
+            renderRoutine();
+        }
+
+        function toggleRoutineCheck(e, slotId) {
+            e.stopPropagation();
+            const rec = getDayRecord(todayKey);
+            rec.slots[slotId] = !rec.slots[slotId];
+            saveData();
+            renderRoutine();
+            renderLog();
+        }
+
+        function resetTodayRoutine() {
+            const rec = getDayRecord(todayKey);
+            rec.slots = {};
+            saveData();
+            renderRoutine();
+            renderLog();
+            showToast('Today checkmarks reset');
+        }
+
+        function toggleExercise(e, exId) {
+            e.stopPropagation();
+            const rec = getDayRecord(todayKey);
+            rec.exercises[exId] = !rec.exercises[exId];
+            saveData();
+            renderRoutine();
+        }
+
+        function saveExRep(exId, val) {
+            const rec = getDayRecord(todayKey);
+            rec.reps[exId] = val;
+            saveData();
+        }
+
+        function toggleWater(slotId) {
+            const rec = getDayRecord(todayKey);
+            rec.water[slotId] = !rec.water[slotId];
+            saveData();
+            renderWater();
+            renderLog();
+        }
+
+        function resetWater() {
+            const rec = getDayRecord(todayKey);
+            rec.water = {};
+            saveData();
+            renderWater();
+            renderLog();
+            showToast('Water tracker reset');
+        }
+
+        function toggleShakeDone() {
+            const rec = getDayRecord(todayKey);
+            rec.shakeDone = !rec.shakeDone;
+            saveData();
+            renderFood();
+            renderLog();
+            showToast(rec.shakeDone ? '🥤 Shake Done logged!' : 'Shake unchecked');
+        }
+
+        function savePhysiqueLog() {
+            const w = document.getElementById('input-weight').value.trim();
+            const p = document.getElementById('input-pushups').value.trim();
+            const n = document.getElementById('input-physique-note').value.trim();
+            if (!w || !p) {
+                showToast('Enter Weight (kg) & Max Push-ups');
+                return;
+            }
+            appData.physiqueLogs.unshift({
+                id: String(Date.now()),
+                date: todayKey,
+                weight: parseFloat(w).toFixed(1),
+                pushups: parseInt(p),
+                note: n
+            });
+            saveData();
+            document.getElementById('input-weight').value = '';
+            document.getElementById('input-pushups').value = '';
+            document.getElementById('input-physique-note').value = '';
+            renderLog();
+            showToast('📈 Weekly entry saved!');
+        }
+
+        function deletePhysiqueLog(id) {
+            appData.physiqueLogs = appData.physiqueLogs.filter(x => x.id !== id);
+            saveData();
+            renderLog();
+            showToast('Entry deleted');
+        }
+
+        function updateCustomNote(val) {
+            appData.customNote = val;
+            saveData();
+            document.getElementById('checkin-preview-box').textContent = buildNightCheckinText();
+        }
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            updateAlertsUI();
+            renderDayBar();
+            renderRoutine();
+            renderWater();
+            renderHair();
+            renderFood();
+            renderLog();
+            updateClock();
+            setInterval(updateClock, 1000);
+        });
+    </script>
+</body>
+</html>
