@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Routine OS // v3.0</title>
+  <meta name="theme-color" id="meta-theme-color" content="#050811" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==================== BENTO MINIMAL • MIDNIGHT COBALT & ICE-MIST ==================== */
+    :root, [data-theme="dark"] {
+      --bg: #050811;
+      --bg-2: #0b1222;
+      --surface: rgba(16, 25, 45, 0.72);
+      --surface-solid: #0f172a;
+      --surface-2: rgba(30, 44, 72, 0.48);
+      --glass: rgba(6, 10, 22, 0.78);
+      --border: rgba(148, 178, 224, 0.13);
+      --border-hi: rgba(56, 189, 248, 0.36);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
+      --muted: #7f92b0;
+      --cobalt: #3b82f6;
+      --cobalt-2: #2563eb;
+      --cobalt-soft: rgba(59, 130, 246, 0.15);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.13);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.44);
+      --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.24);
+      --dot: rgba(56, 189, 248, 0.10);
+      --glow-a: rgba(37, 99, 235, 0.24);
+      --glow-b: rgba(56, 189, 248, 0.13);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f7fc;
+      --bg-2: #e8f0fa;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(241, 246, 253, 0.90);
+      --glass: rgba(243, 247, 252, 0.84);
+      --border: rgba(30, 58, 110, 0.10);
+      --border-hi: rgba(37, 99, 235, 0.30);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --text: #0b1324;
+      --text-2: #334155;
+      --muted: #5d6f89;
+      --cobalt: #2563eb;
+      --cobalt-2: #1d4ed8;
+      --cobalt-soft: rgba(37, 99, 235, 0.10);
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.10);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.04);
+      --dot: rgba(37, 99, 235, 0.09);
+      --glow-a: rgba(37, 99, 235, 0.10);
+      --glow-b: rgba(56, 189, 248, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.48;
+      min-height: 100vh;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image:
+        radial-gradient(520px 380px at 8% -2%, var(--glow-a), transparent 68%),
+        radial-gradient(460px 360px at 94% 8%, var(--glow-b), transparent 66%),
+        radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px; }
+    .hidden { display: none !important; }
+    .no-sb::-webkit-scrollbar { display: none; }
+    .no-sb { -ms-overflow-style: none; scrollbar-width: none; }
+    button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    /* ==================== HEADER ==================== */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0 10px;
+    }
+
+    .hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--cobalt), var(--cyan));
+      color: #fff; display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+    }
+
+    .brand-name { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.025em; display: flex; align-items: center; gap: 7px; }
+    .brand-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 0.7rem; color: var(--muted); }
+    .live-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+
+    .theme-pill {
+      display: inline-flex; align-items: center; padding: 3px;
+      border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; box-shadow: var(--specular); height: 34px;
+    }
+    .theme-dot {
+      width: 26px; height: 26px; border-radius: 999px;
+      display: grid; place-items: center; color: var(--muted); transition: all 0.2s ease;
+    }
+    .theme-dot.active {
+      background: linear-gradient(135deg, var(--cobalt), var(--cyan));
+      color: #fff; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.42);
+    }
+
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-2); display: grid; place-items: center;
+      cursor: pointer; position: relative; box-shadow: var(--specular);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { border-color: var(--border-hi); color: var(--cobalt); }
+    .ai-indicator {
+      position: absolute; top: 6px; right: 6px;
+      width: 6px; height: 6px; border-radius: 99px; background: var(--amber);
+    }
+    .ai-indicator.ok { background: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
+
+    /* Mon-Sun Bar */
+    .day-strip {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 14px; box-shadow: var(--specular);
+    }
+    .day-btn {
+      border: none; background: transparent; color: var(--muted);
+      height: 34px; border-radius: 10px; font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      transition: all 0.18s ease;
+    }
+    .day-btn.active {
+      background: linear-gradient(135deg, var(--cobalt), var(--cobalt-2));
+      color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.36);
+    }
+    .day-dot { width: 4px; height: 4px; border-radius: 99px; background: transparent; }
+    .day-dot.today { background: var(--cyan); }
+    .day-btn.active .day-dot.today { background: #fff; }
+
+    /* ==================== BENTO LAYOUT PRIMITIVES ==================== */
+    main { padding-top: 14px; }
+    .col { display: flex; flex-direction: column; gap: 12px; }
+    .col-sm { display: flex; flex-direction: column; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .bento, .slot, .metric-card, .cmd-bar, .seg, details.clean {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.005) 45%), var(--surface);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm), var(--specular);
+    }
+
+    .bento { border-radius: 20px; padding: 15px; }
+    .bento-hi { border-color: var(--border-hi); }
+    .bento-amber { border-color: rgba(245, 158, 11, 0.36); }
+
+    .tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+    }
+
+    /* Segmented Sub-Tabs */
+    .seg { display: grid; gap: 4px; padding: 4px; border-radius: 14px; }
+    .seg-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      height: 36px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: var(--cobalt-soft); color: var(--cobalt);
+      box-shadow: inset 0 0 0 1px var(--border-hi);
+    }
+
+    /* Pills */
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.02em;
+      padding: 3px 8px; border-radius: 7px;
+      background: var(--surface-2); color: var(--muted);
+      border: 1px solid var(--border); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: var(--border-hi); }
+    .pill.cyan { background: var(--cyan-soft); color: var(--cyan); border-color: transparent; }
+    .pill.emerald { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+
+    /* AI Command Bar + Voice Mic */
+    .cmd-bar { border-color: var(--border-hi); border-radius: 18px; padding: 8px 10px; transition: box-shadow 0.2s ease; }
+    .cmd-bar:focus-within { box-shadow: 0 0 0 3px var(--cobalt-soft), var(--shadow-sm); }
+
+    .cmd-row { display: flex; align-items: center; gap: 8px; }
+    .cmd-input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 16px; font-family: inherit;
+      padding: 5px 2px; min-width: 0;
+    }
+    .cmd-input::placeholder { color: var(--muted); font-size: 0.82rem; }
+
+    .mic-btn {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--cyan); display: grid; place-items: center; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mic-btn:active { transform: scale(0.92); }
+    .mic-btn.listening {
+      background: var(--rose-soft); border-color: var(--rose); color: var(--rose);
+      animation: micPulse 1.1s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+    }
+
+    .cmd-chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .chip {
+      white-space: nowrap; font-size: 0.7rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--cobalt); color: var(--cobalt); }
+
+    /* Buttons & Form Controls */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      min-height: 38px; padding: 0 13px; border-radius: 11px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.cobalt { background: linear-gradient(135deg, var(--cobalt), var(--cobalt-2)); border-color: transparent; color: #fff; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.34); }
+    .btn.cyan { background: var(--cyan-soft); border-color: var(--border-hi); color: var(--cyan); }
+    .btn.amber { background: var(--amber); border-color: transparent; color: #090d16; }
+    .btn.sm { min-height: 30px; padding: 0 10px; font-size: 0.7rem; border-radius: 9px; }
+    .btn.full { width: 100%; }
+
+    .field {
+      width: 100%; background: var(--bg-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; font-size: 16px; font-family: inherit; outline: none;
+    }
+    .field:focus { border-color: var(--cobalt); }
+
+    .rep-input {
+      width: 58px; height: 28px; background: var(--bg-2); color: var(--cyan);
+      border: 1px solid var(--border); border-radius: 8px;
+      text-align: center; font-size: 0.72rem; font-weight: 600; outline: none;
+    }
+    .rep-input:focus { border-color: var(--cobalt); }
+
+    /* Dual Metric Strip */
+    .metric-card { border-radius: 18px; padding: 13px 14px; }
+    .prog { width: 100%; height: 6px; border-radius: 99px; background: var(--bg-2); overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--cobalt), var(--cyan)); box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); transition: width 0.28s ease; }
+
+    /* Routine Slot Card */
+    .slot { border-radius: 18px; overflow: hidden; transition: border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease; }
+    .slot.done { opacity: 0.72; border-color: rgba(16, 185, 129, 0.34); }
+    .slot:has(.acc.open) { border-color: var(--border-hi); box-shadow: 0 0 0 1px var(--border-hi), 0 10px 28px rgba(56, 189, 248, 0.14), var(--specular); }
+    .slot-hd { padding: 13px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+
+    .chk {
+      width: 24px; height: 24px; min-width: 24px; border-radius: 8px;
+      border: 1.8px solid var(--muted); background: var(--bg-2);
+      display: grid; place-items: center; color: transparent; cursor: pointer;
+      font-size: 0.74rem; font-weight: 900; transition: all 0.15s ease;
+    }
+    .chk.on { background: linear-gradient(135deg, var(--cobalt), var(--cyan)); border-color: transparent; color: #fff; }
+
+    .slot-time { font-size: 0.7rem; font-weight: 700; color: var(--cyan); }
+    .slot.done .slot-time { color: var(--muted); }
+    .slot-ttl { font-size: 0.88rem; font-weight: 700; margin-top: 2px; color: var(--text); letter-spacing: -0.01em; }
+    .slot.done .slot-ttl { text-decoration: line-through; color: var(--muted); }
+
+    .water-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .w-chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .w-chip.on { background: var(--cyan-soft); border-color: var(--border-hi); color: var(--cyan); }
+
+    .acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+    .acc.open { grid-template-rows: 1fr; }
+    .acc-in { overflow: hidden; }
+    .slot-bd { padding: 11px 14px 14px; border-top: 1px solid var(--border); }
+    .chev { color: var(--muted); transition: transform 0.2s ease; flex-shrink: 0; }
+    .chev.open { transform: rotate(180deg); color: var(--cobalt); }
+
+    /* Breathing Pacer */
+    .breath-ring {
+      width: 88px; height: 88px; border-radius: 999px; margin: 12px auto;
+      border: 2.5px solid var(--cobalt); background: var(--cobalt-soft);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: transform 0.6s ease, border-color 0.3s ease, background-color 0.3s ease;
+    }
+    .b-in { transform: scale(1.15); border-color: var(--cyan); background: var(--cyan-soft); }
+    .b-hd { transform: scale(1.15); border-color: var(--amber); background: var(--amber-soft); }
+    .b-ex { transform: scale(0.92); border-color: var(--emerald); background: var(--emerald-soft); }
+
+    /* Floating Bottom Dock */
+    .dock-wrap { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 0; right: 0; z-index: 45; padding: 0 14px; pointer-events: none; }
+    .dock {
+      max-width: 492px; margin: 0 auto; pointer-events: auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--border-hi); border-radius: 22px; padding: 5px;
+      box-shadow: var(--shadow), var(--specular);
+    }
+    .dock-btn {
+      border: none; background: transparent; color: var(--muted);
+      min-height: 48px; border-radius: 17px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 0.66rem; font-weight: 700; transition: all 0.18s ease;
+    }
+    .dock-btn.active {
+      background: linear-gradient(135deg, var(--cobalt), var(--cobalt-2));
+      color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.44);
+    }
+
+    details.clean { border-radius: 18px; overflow: hidden; }
+    details.clean summary { padding: 13px 15px; font-size: 0.82rem; font-weight: 700; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+    details.clean summary::-webkit-details-marker { display: none; }
+    details.clean .d-body { padding: 11px 15px 15px; border-top: 1px solid var(--border); }
+
+    /* Modal & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(5, 8, 17, 0.72); backdrop-filter: blur(12px);
+      display: flex; align-items: flex-end; justify-content: center; padding: 14px;
+    }
+    @media (min-width: 520px) { .modal-bg { align-items: center; } }
+    .modal {
+      width: 100%; max-width: 440px; max-height: calc(100vh - 28px); overflow-y: auto;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%), var(--surface-solid);
+      border: 1px solid var(--border-hi); border-radius: 24px; padding: 18px; box-shadow: var(--shadow);
+    }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-60px);
+      z-index: 90; background: var(--surface-solid); border: 1px solid var(--border-hi);
+      color: var(--cyan); padding: 9px 16px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transition: all 0.22s ease;
+      width: max-content; max-width: calc(100vw - 28px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .lbl { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .t-xs { font-size: 0.76rem; }
+    .t-sm { font-size: 0.86rem; }
+    .muted { color: var(--muted); }
+    .soft { color: var(--text-2); }
+    .div-list > * + * { border-top: 1px solid var(--border); }
+    pre.code-box {
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      color: var(--cyan); white-space: pre-wrap; line-height: 1.55;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast mono">Saved</div>
+
+  <!-- ==================== MINIMAL HEADER ==================== -->
+  <header>
+    <div class="wrap">
+      <div class="hdr-top">
+        <div class="brand">
+          <div class="logo">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="brand-name">
+              <span>Routine OS</span>
+              <span id="hdr-streak" class="pill amber">🔥 0d</span>
+            </div>
+            <div class="brand-sub mono">
+              <span class="live-dot"></span>
+              <span id="live-clock">00:00</span>
+              <span>·</span>
+              <span id="status-badge" style="color:var(--cobalt);font-weight:700;">STANDBY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hdr-right">
+          <button onclick="toggleTheme()" class="theme-pill" title="Day / Night">
+            <span id="t-day" class="theme-dot">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            </span>
+            <span id="t-night" class="theme-dot active">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
+
+          <button onclick="openSettings()" class="icon-btn" title="Settings">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+            </svg>
+            <span id="ai-dot" class="ai-indicator"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="day-strip" class="day-strip"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="wrap">
+
+    <!-- ==================== VIEW 1: TODAY ==================== -->
+    <section id="view-today" class="view col">
+
+      <!-- AI Command Bar + Voice Mic -->
+      <div class="cmd-bar">
+        <div class="cmd-row">
+          <input id="ai-input" class="cmd-input" type="text" placeholder="Plan changed? Speak or type (e.g. Movie at 6 PM)" onfocus="showCmdChips(true)" onkeydown="if(event.key==='Enter') runGeminiPivot()" />
+          <button id="mic-btn" onclick="toggleVoice()" class="mic-btn" title="Voice Command" aria-label="Voice Command">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
+            </svg>
+          </button>
+          <button id="ai-go-btn" onclick="runGeminiPivot()" class="btn sm cobalt">Update</button>
+        </div>
+        <div id="cmd-chips" class="cmd-chips no-sb hidden"></div>
+        <div id="ai-feedback" class="hidden between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);align-items:flex-start;">
+          <div id="ai-feedback-txt" class="t-xs soft"></div>
+          <div class="row" style="gap:4px;flex-shrink:0;">
+            <button id="btn-undo-ai" onclick="undoAi()" class="btn sm hidden">↩</button>
+            <button onclick="resetAi()" class="btn sm">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Match Strip -->
+      <div id="today-match-strip" onclick="switchView('cricket')" class="hidden bento bento-amber between" style="padding:12px 14px;cursor:pointer;">
+        <div style="min-width:0;">
+          <div class="row" style="gap:6px;">
+            <span class="pill amber" data-i18n="matchLiveTag">MATCH DAY ON</span>
+            <span id="strip-countdown" class="mono t-xs" style="font-weight:800;color:var(--amber);">T-Minus</span>
+          </div>
+          <div class="t-xs soft" style="margin-top:3px;" data-i18n="matchStripCue">STOP technique check → WATCH THE BALL</div>
+        </div>
+        <span class="mono t-xs" style="font-weight:800;color:var(--amber);">→</span>
+      </div>
+
+      <!-- Dual Metric Strip -->
+      <div class="g2">
+        <div class="metric-card">
+          <div class="between">
+            <span id="day-name" style="font-size:0.82rem;font-weight:800;">Monday</span>
+            <span id="day-prog-txt" class="mono t-xs" style="font-weight:800;color:var(--cobalt);">0/11</span>
+          </div>
+          <div id="day-workout-sub" class="t-xs muted" style="font-size:0.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">Upper Body</div>
+          <div class="prog"><div id="day-prog-bar" class="prog-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="metric-card" onclick="quickAddWaterSlot()" style="cursor:pointer;">
+          <div class="between">
+            <span style="font-size:0.82rem;font-weight:800;" data-i18n="hydration">Hydration</span>
+            <span class="pill cyan">+500ml</span>
+          </div>
+          <div class="mono" style="font-size:0.74rem;font-weight:700;color:var(--cyan);margin-top:2px;">
+            <span id="mini-water-l">0.0</span> / 3.5 L
+          </div>
+          <div class="prog"><div id="mini-water-bar" class="prog-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- Routine Timeline -->
+      <div id="routine-list" class="col-sm"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: CRICKET ==================== -->
+    <section id="view-cricket" class="view hidden col">
+      <div class="seg seg-2">
+        <button id="csub-match" onclick="setCricketSub('match')" class="seg-btn active" data-i18n="tabMatchDay">🏏 Match Day</button>
+        <button id="csub-nets" onclick="setCricketSub('nets')" class="seg-btn" data-i18n="tabNets">🎯 Nets Protocol</button>
+      </div>
+
+      <!-- Match Day -->
+      <div id="cricket-match-pane" class="col">
+        <div class="bento bento-amber col-sm">
+          <div class="between">
+            <div>
+              <div class="lbl" style="color:var(--amber);margin-bottom:1px;">Auto T-Minus</div>
+              <div style="font-size:0.92rem;font-weight:800;" data-i18n="matchSchedule">Match Schedule</div>
+            </div>
+            <button id="match-toggle-btn" onclick="toggleMatchMode()" class="btn sm">OFF</button>
+          </div>
+
+          <div class="g2">
+            <div><label class="lbl" for="m-date" data-i18n="lblDate">Date</label><input id="m-date" class="field" type="date" onchange="saveMatchTime()" /></div>
+            <div><label class="lbl" for="m-time" data-i18n="lblTime">Start Time (T)</label><input id="m-time" class="field" type="time" onchange="saveMatchTime()" /></div>
+          </div>
+
+          <div class="row" style="flex-wrap:wrap;gap:6px;">
+            <button onclick="quickMatch('07:30')" class="btn sm">7:30 AM</button>
+            <button onclick="quickMatch('14:00')" class="btn sm">2:00 PM</button>
+            <button onclick="quickMatch('16:30')" class="btn sm">4:30 PM</button>
+            <button onclick="exportMatchICS()" class="btn sm amber">Calendar .ics</button>
+            <button onclick="resetMatchChecks()" class="btn sm" title="Reset Match Checklist">↺</button>
+          </div>
+
+          <div class="tile" style="background:var(--amber-soft);border-color:rgba(245,158,11,0.3);">
+            <div id="m-cd-big" class="mono" style="font-size:0.86rem;font-weight:800;color:var(--amber);">Set match time</div>
+            <div id="m-cd-sub" class="t-xs soft" style="margin-top:2px;">T-Minus menu auto-calculates from start time</div>
+          </div>
+
+          <div id="match-cue-box" class="tile t-xs" style="background:var(--cobalt-soft);border-color:var(--border-hi);"></div>
+        </div>
+
+        <div id="tminus-list" class="col-sm"></div>
+
+        <!-- 4-4-4 Breathing Pacer -->
+        <div class="bento" style="text-align:center;">
+          <div class="lbl" style="color:var(--cyan);">4-4-4 Breathing Pacer · 3 Rounds</div>
+          <div id="b-ring" class="breath-ring">
+            <span id="b-phase" style="font-size:0.7rem;font-weight:700;">Ready</span>
+            <span id="b-sec" class="mono" style="font-size:1.2rem;font-weight:800;color:var(--cobalt);">4</span>
+          </div>
+          <div id="b-status" class="t-xs muted" style="margin-bottom:10px;">Calms adrenaline freeze in 36 seconds</div>
+          <button id="b-btn" onclick="toggleBreath()" class="btn cobalt">▶ Start 4-4-4</button>
+        </div>
+      </div>
+
+      <!-- Nets Protocol -->
+      <div id="cricket-nets-pane" class="hidden col">
+        <div class="between" style="padding:0 2px;">
+          <span class="lbl" style="margin:0;color:var(--cyan);">Practice Session</span>
+          <button onclick="resetNetsAll()" class="btn sm">↺ Reset</button>
+        </div>
+        <div class="g2">
+          <div class="bento" style="text-align:center;padding:14px;">
+            <div class="lbl" data-i18n="first6Lbl">First 6 · Watch Only</div>
+            <div id="n-first6" class="mono" style="font-size:1.4rem;font-weight:800;color:var(--cobalt);margin:4px 0 8px;">0 / 6</div>
+            <div class="row" style="justify-content:center;gap:6px;">
+              <button onclick="incBall('first6',6)" class="btn sm cobalt">+1</button>
+              <button onclick="resetBall('first6')" class="btn sm">↺</button>
+            </div>
+          </div>
+          <div class="bento" style="text-align:center;padding:14px;">
+            <div class="lbl" data-i18n="last10Lbl">Last 10 · 1-Chance</div>
+            <div id="n-last10" class="mono" style="font-size:1.4rem;font-weight:800;color:var(--amber);margin:4px 0 8px;">0 / 10</div>
+            <div class="row" style="justify-content:center;gap:6px;">
+              <button onclick="incBall('last10',10)" class="btn sm amber">+1</button>
+              <button onclick="resetBall('last10')" class="btn sm">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="nets-list" class="col-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: FUEL & CARE ==================== -->
+    <section id="view-fuel" class="view hidden col">
+      <div class="seg seg-3">
+        <button id="fsub-water" onclick="setFuelSub('water')" class="seg-btn active" data-i18n="subWater">💧 Water</button>
+        <button id="fsub-food" onclick="setFuelSub('food')" class="seg-btn" data-i18n="subFood">🥤 Food</button>
+        <button id="fsub-care" onclick="setFuelSub('care')" class="seg-btn" data-i18n="subCare">✨ Care</button>
+      </div>
+
+      <div id="fuel-water-pane" class="col-sm">
+        <div class="bento">
+          <div class="between">
+            <div>
+              <div class="lbl" style="color:var(--cyan);" data-i18n="dailyTarget">Daily Target</div>
+              <div class="mono" style="font-size:1.5rem;font-weight:800;"><span id="w-total">0.0</span> <span class="t-xs muted">/ 3.5 L</span></div>
+            </div>
+            <span id="w-pct" class="pill cyan" style="font-size:0.74rem;padding:4px 10px;">0%</span>
+          </div>
+          <div class="prog" style="height:7px;margin-top:10px;"><div id="w-bar" class="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div id="w-slots" class="col-sm"></div>
+      </div>
+
+      <div id="fuel-food-pane" class="hidden col-sm">
+        <div class="bento" style="padding:0;overflow:hidden;">
+          <div class="between" style="padding:13px 15px;border-bottom:1px solid var(--border);">
+            <div>
+              <div id="f-day-ttl" style="font-size:0.9rem;font-weight:800;">Monday Meals</div>
+              <div id="f-day-sub" class="mono" style="font-size:0.64rem;font-weight:700;color:var(--cobalt);margin-top:2px;">OATS SHAKE DAY</div>
+            </div>
+            <button id="shake-btn" onclick="toggleShake()" class="btn sm">🥤 Shake</button>
+          </div>
+          <div id="f-meals" class="div-list"></div>
+        </div>
+
+        <details class="clean">
+          <summary><span>🥤 2-Min Shake &amp; Protein Hacks</span><span class="pill cobalt">~20g</span></summary>
+          <div class="d-body col-sm t-xs soft">
+            <div class="tile"><strong>Shake:</strong> 4–5 tbsp Oats · 2 tbsp Peanuts/PB · 1 Banana · 200ml Milk/Water · 1–2 Dates (No sugar)</div>
+            <div class="g2">
+              <div class="tile"><strong>Pottukadalai</strong><div class="muted">50g · ~10g</div></div>
+              <div class="tile"><strong>Paneer</strong><div class="muted">100g · ~18g</div></div>
+              <div class="tile"><strong>Soya Chunks</strong><div class="muted">50g · ~26g</div></div>
+              <div class="tile"><strong>Curd / Mor</strong><div class="muted">Daily gut health</div></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div id="fuel-care-pane" class="hidden col-sm">
+        <div class="bento col-sm">
+          <div class="between">
+            <span style="font-size:0.88rem;font-weight:800;">Dry Skin Protocol</span>
+            <span class="pill cyan">3 STEPS</span>
+          </div>
+          <div class="tile t-xs"><strong style="color:var(--amber);">AM:</strong> Gentle Wash → Rich Moisturizer → <strong>SPF 50</strong></div>
+          <div class="tile t-xs"><strong style="color:var(--cobalt);">POST-CRICKET:</strong> Face Wash → Light Moisturizer</div>
+          <div class="tile t-xs"><strong style="color:var(--cyan);">PM:</strong> Gentle Wash → <strong>Thick Moisturizer</strong></div>
+        </div>
+
+        <div class="bento" style="padding:0;overflow:hidden;">
+          <div class="between" style="padding:13px 15px;border-bottom:1px solid var(--border);">
+            <span style="font-size:0.88rem;font-weight:800;">Hair Schedule</span>
+            <span class="pill cobalt">MON – SUN</span>
+          </div>
+          <div id="hair-list" class="div-list"></div>
+        </div>
+
+        <details class="clean">
+          <summary><span>Hair Rules (Must Follow)</span><span class="pill emerald">5 RULES</span></summary>
+          <div class="d-body col-sm t-xs soft">
+            <div>• Cold / normal water only</div>
+            <div>• Conditioner on ends for 3 mins</div>
+            <div>• Cotton t-shirt pat dry</div>
+            <div>• Wide-tooth comb only</div>
+            <div>• 2–3 drops serum / aloe gel on damp hair</div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: STATS ==================== -->
+    <section id="view-stats" class="view hidden col">
+      <div class="g3">
+        <div class="bento" style="text-align:center;padding:13px;">
+          <div class="lbl" data-i18n="lblStreak">Streak</div>
+          <div id="st-cur" class="mono" style="font-size:1.25rem;font-weight:800;color:var(--amber);">0d</div>
+        </div>
+        <div class="bento" style="text-align:center;padding:13px;">
+          <div class="lbl" data-i18n="lblBest">Best</div>
+          <div id="st-best" class="mono" style="font-size:1.25rem;font-weight:800;color:var(--cobalt);">0d</div>
+        </div>
+        <div class="bento" style="text-align:center;padding:13px;">
+          <div class="lbl" data-i18n="lblToday">Today</div>
+          <div id="st-pct" class="mono" style="font-size:1.25rem;font-weight:800;color:var(--cyan);">0%</div>
+        </div>
+      </div>
+
+      <!-- AI Weekly Review -->
+      <div class="bento bento-hi col-sm">
+        <div class="between">
+          <div>
+            <div class="lbl" style="color:var(--cyan);margin-bottom:1px;">7-Day Intelligence</div>
+            <div style="font-size:0.88rem;font-weight:800;" data-i18n="weeklyReviewTitle">✨ AI Weekly Review</div>
+          </div>
+          <button id="wk-rev-btn" onclick="runWeeklyReview()" class="btn sm cobalt" data-i18n="btnAnalyze">✨ Analyze</button>
+        </div>
+        <div id="wk-rev-out" class="tile t-xs soft" style="line-height:1.6;"></div>
+      </div>
+
+      <!-- Weekly Physique -->
+      <div class="bento col-sm">
+        <div style="font-size:0.88rem;font-weight:800;" data-i18n="physiqueLog">Weekly Physique Log</div>
+        <div class="g2">
+          <div><label class="lbl" for="in-w">Weight (kg)</label><input id="in-w" class="field" type="number" step="0.1" placeholder="58.5" /></div>
+          <div><label class="lbl" for="in-p">Max Push-ups</label><input id="in-p" class="field" type="number" placeholder="20" /></div>
+        </div>
+        <input id="in-n" class="field" type="text" placeholder="Note (optional)" />
+        <button onclick="savePhysique()" class="btn cobalt full" data-i18n="btnSaveEntry">+ Save Entry</button>
+        <div id="phys-list" class="col-sm"></div>
+      </div>
+
+      <!-- Collapsible Night Check-in & AI Memory -->
+      <details class="clean">
+        <summary><span>📋 Night Check-in Summary</span><span class="pill cyan">COPY</span></summary>
+        <div class="d-body col-sm">
+          <pre id="checkin-box" class="code-box"></pre>
+          <input id="checkin-note" class="field" type="text" oninput="setNote(this.value)" placeholder="1-line note..." />
+          <button onclick="copyCheckin()" class="btn cobalt full">Copy Summary</button>
+        </div>
+      </details>
+
+      <details class="clean">
+        <summary><span data-i18n="aiMemory">AI Pivot Memory</span><span id="ai-hist-cnt" class="pill cobalt">0</span></summary>
+        <div class="d-body col-sm"><div id="ai-hist-list" class="col-sm"></div></div>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING 4-TAB DOCK ==================== -->
+  <div class="dock-wrap">
+    <nav class="dock" role="tablist">
+      <button id="dock-today" onclick="switchView('today')" class="dock-btn active">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span data-i18n="dockToday">Today</span>
+      </button>
+      <button id="dock-cricket" onclick="switchView('cricket')" class="dock-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 5.5c2 3 2 10 0 13M15.5 5.5c-2 3-2 10 0 13"/></svg>
+        <span data-i18n="dockCricket">Cricket</span>
+      </button>
+      <button id="dock-fuel" onclick="switchView('fuel')" class="dock-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        <span data-i18n="dockFuel">Fuel &amp; Care</span>
+      </button>
+      <button id="dock-stats" onclick="switchView('stats')" class="dock-btn">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span data-i18n="dockStats">Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== SETTINGS & LANGUAGE SHEET ==================== -->
+  <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this) closeSettings()">
+    <div class="modal col-sm">
+      <div class="between">
+        <span style="font-size:0.95rem;font-weight:800;" data-i18n="settingsTitle">System Settings</span>
+        <button onclick="closeSettings()" class="btn sm">✕</button>
+      </div>
+
+      <!-- Language Switcher -->
+      <div class="tile col-sm">
+        <div class="lbl" style="margin:0;" data-i18n="langLabel">Language / மொழி</div>
+        <div class="seg seg-2" style="padding:3px;">
+          <button id="lang-en" onclick="setLang('en')" class="seg-btn active">English</button>
+          <button id="lang-ta" onclick="setLang('ta')" class="seg-btn">தமிழ்</button>
+        </div>
+      </div>
+
+      <!-- Gemini API -->
+      <div class="tile col-sm">
+        <div class="between">
+          <span class="t-xs" style="font-weight:700;">Gemini API Key</span>
+          <span id="modal-ai-pill" class="pill">Not Set</span>
+        </div>
+        <input id="m-key" class="field" type="password" placeholder="Paste AIza... or AQ.... key" />
+        <select id="m-model" class="field">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fast)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+        <div class="between">
+          <button onclick="clearKey()" class="btn sm" style="color:var(--rose);">Remove Key</button>
+          <button onclick="saveKey()" class="btn sm cobalt">Save Key</button>
+        </div>
+      </div>
+
+      <!-- System Tools -->
+      <div class="g2">
+        <button id="m-alerts-btn" onclick="toggleAlerts()" class="btn">🔔 Alerts: OFF</button>
+        <button onclick="exportDailyICS()" class="btn">📅 Daily .ics</button>
+        <button onclick="copyCheckin()" class="btn">📋 Copy Check-in</button>
+        <button onclick="resetTodayAll()" class="btn" style="color:var(--rose);">↺ Reset Today</button>
+        <button onclick="exportBackup()" class="btn">💾 Backup Data</button>
+        <button onclick="document.getElementById('import-file').click()" class="btn">📂 Restore Data</button>
+      </div>
+      <input id="import-file" type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+    </div>
+  </div>
+
+  <script>
+    // ==================== I18N (ENGLISH DEFAULT + TAMIL) ====================
+    const I18N = {
+      en: {
+        aiPlaceholder: 'Plan changed? Speak or type (e.g. Movie at 6 PM)',
+        aiBtn: 'Update',
+        chips: [
+          ['Afternoon Nets', 'Moving cricket nets to 2 PM after college, shift evening to rest and project'],
+          ['6 PM Movie', 'Going to a movie at 6 PM today, adjust remaining schedule without collapse'],
+          ['4:30 PM Match', 'I have a cricket match at 4:30 PM today, enable Match Day and adjust schedule'],
+          ['Low Energy', 'Feeling tired today, keep only core anchors and lighten the rest']
+        ],
+        matchLiveTag: 'MATCH DAY ON',
+        matchStripCue: 'STOP technique check → WATCH THE BALL',
+        matchCueHTML: '<strong style="color:var(--cobalt);">Cue:</strong> STOP technique check → trust muscle memory → <strong>“WATCH THE BALL”</strong>',
+        hydration: 'Hydration',
+        tabMatchDay: '🏏 Match Day',
+        tabNets: '🎯 Nets Protocol',
+        matchSchedule: 'Match Schedule',
+        lblDate: 'Date',
+        lblTime: 'Start Time (T)',
+        first6Lbl: 'First 6 · Watch Only',
+        last10Lbl: 'Last 10 · 1-Chance',
+        subWater: '💧 Water',
+        subFood: '🥤 Food',
+        subCare: '✨ Care',
+        dailyTarget: 'Daily Target',
+        lblStreak: 'Streak',
+        lblBest: 'Best',
+        lblToday: 'Today',
+        weeklyReviewTitle: '✨ AI Weekly Review',
+        btnAnalyze: '✨ Analyze',
+        weeklyHint: 'Tap <strong>✨ Analyze</strong> to review your last 7 days (routine, water, workout, nets & weight).',
+        physiqueLog: 'Weekly Physique Log',
+        btnSaveEntry: '+ Save Entry',
+        aiMemory: 'AI Pivot Memory',
+        dockToday: 'Today',
+        dockCricket: 'Cricket',
+        dockFuel: 'Fuel & Care',
+        dockStats: 'Stats',
+        settingsTitle: 'System Settings',
+        langLabel: 'Language / மொழி',
+        breathHint: 'Calms adrenaline freeze in 36 seconds',
+        breathStart: '▶ Start 4-4-4',
+        breathStop: '■ Stop',
+        breathPhases: ['Inhale', 'Hold', 'Exhale'],
+        listening: '🎤 Listening...',
+        onlyToday: 'You can only tick today',
+        matchGroups: [
+          { offset: -120, label: 'T - 2h · Fuel', items: [{ id: 'm_meal', title: 'Light Meal + 500ml Water', desc: 'Easy-to-digest meal (oats/idli + eggs)' }] },
+          { offset: -30, label: 'T - 30m · Warm-up', items: [{ id: 'm_kit', title: 'Kit Ready + Shoulder Stretch', desc: '5-min light warm-up for blood flow' }] },
+          { offset: -15, label: 'T - 15m · Switch-On', items: [
+            { id: 'm_swings', title: '5 Full Bat Swings + Finger Stretch', desc: 'Prevents stiff/weak hands before batting' },
+            { id: 'm_breath', title: '4-4-4 Breathing (3 Rounds)', desc: 'Use the pacer below to drop heart rate' },
+            { id: 'm_vis', title: '10-Sec Visualization', desc: 'Picture cleanly middling ball #1 (not a six)' }
+          ]},
+          { offset: 0, label: 'T · Crease Plan', items: [
+            { id: 'm_stop_tech', title: 'Relax Grip + STOP Technique Check', desc: 'Hand over control to muscle memory' },
+            { id: 'm_watch', title: 'Laser Focus — "WATCH"', desc: 'Track the ball from release to bat impact' },
+            { id: 'm_first5', title: 'First 5 Balls: Middle & Singles', desc: '2-sec breath reset between every ball' }
+          ]}
+        ],
+        netsItems: [
+          { id: 'n_trigger', title: 'Glove / Bat-Tap Trigger', desc: 'Use the same pre-ball switch-on routine every delivery' },
+          { id: 'n_watch6', title: 'First 6 Balls: Watch Only', desc: 'No sixes — track seam and middle the ball cleanly' },
+          { id: 'n_pressure10', title: 'Last 10 Balls: 1-Chance Pressure', desc: 'Out = batting ends; simulate real match pressure' },
+          { id: 'n_reset', title: '2-Sec Reset Between Balls', desc: 'Step away, exhale, reset before next delivery' }
+        ]
+      },
+      ta: {
+        aiPlaceholder: 'பிளான் மாறுச்சா? பேசுங்க அல்லது டைப் பண்ணுங்க...',
+        aiBtn: 'மாற்று',
+        chips: [
+          ['மதியம் Nets', 'மதியம் 2 மணிக்கு பிராக்டிஸ் போறேன், மாலை ரெஸ்ட் & புராஜெக்ட் மாத்து'],
+          ['6 PM படம்', 'இன்னைக்கு சாயந்திரம் 6 மணிக்கு படத்துக்குப் போறேன், மிச்ச ரூட்டீனை அட்ஜஸ்ட் பண்ணு'],
+          ['4:30 PM Match', 'இன்னைக்கு ஈவினிங் 4:30 மணிக்கு மேட்ச் இருக்கு, Match Day செட் பண்ணு'],
+          ['டயர்ட் நாள்', 'இன்னைக்கு டயர்டா இருக்கு, லைட்டா பிளான் மாத்து']
+        ],
+        matchLiveTag: 'MATCH DAY ON',
+        matchStripCue: 'STOP டெக்னிக் செக் → WATCH THE BALL',
+        matchCueHTML: '<strong style="color:var(--cobalt);">Cue:</strong> டெக்னிக் செக் STOP → மசில் மெமரி → <strong>“WATCH THE BALL”</strong>',
+        hydration: 'தண்ணி',
+        tabMatchDay: '🏏 Match Day',
+        tabNets: '🎯 நெட்ஸ் மெனு',
+        matchSchedule: 'மேட்ச் நேரம்',
+        lblDate: 'தேதி',
+        lblTime: 'நேரம் (T)',
+        first6Lbl: 'முதல் 6 · Watch Only',
+        last10Lbl: 'கடைசி 10 · 1-Chance',
+        subWater: '💧 தண்ணி',
+        subFood: '🥤 உணவு',
+        subCare: '✨ கேர்',
+        dailyTarget: 'தினசரி டார்கெட்',
+        lblStreak: 'ஸ்ட்ரீக்',
+        lblBest: 'பெஸ்ட்',
+        lblToday: 'இன்று',
+        weeklyReviewTitle: '✨ AI வாராந்திர ரிப்போர்ட்',
+        btnAnalyze: '✨ அனலைஸ்',
+        weeklyHint: 'கடந்த 7 நாள் ரூட்டீன், தண்ணி, வொர்க்அவுட், எடை எல்லாத்தையும் பார்க்க <strong>✨ அனலைஸ்</strong> தட்டுங்க.',
+        physiqueLog: 'வாராந்திர எடை & புஷ்-அப்',
+        btnSaveEntry: '+ சேவ் செய்',
+        aiMemory: 'AI மாற்ற வரலாறு',
+        dockToday: 'இன்று',
+        dockCricket: 'கிரிக்கெட்',
+        dockFuel: 'உணவு & கேர்',
+        dockStats: 'ஸ்டாட்ஸ்',
+        settingsTitle: 'செட்டிங்ஸ்',
+        langLabel: 'Language / மொழி',
+        breathHint: 'அட்ரினலின் படபடப்பை 36 நொடியில குறைக்கும்',
+        breathStart: '▶ 4-4-4 தொடங்கு',
+        breathStop: '■ நிறுத்து',
+        breathPhases: ['இழு', 'அடக்கு', 'விடு'],
+        listening: '🎤 பேசுங்க...',
+        onlyToday: 'இன்றைய நாளை மட்டும் டிக் செய்யலாம்',
+        matchGroups: [
+          { offset: -120, label: 'T - 2 மணி · எனர்ஜி', items: [{ id: 'm_meal', title: 'லைட் மீல் + 500ml தண்ணி', desc: 'ஓட்ஸ்/இட்லி + முட்டை' }] },
+          { offset: -30, label: 'T - 30 நிமி · வார்ம்-அப்', items: [{ id: 'm_kit', title: 'கிட் + தோள்பட்டை ஸ்ட்ரெட்சிங்', desc: '5 நிமிஷம் ரத்த ஓட்ட வார்ம்-அப்' }] },
+          { offset: -15, label: 'T - 15 நிமி · ஸ்விட்ச்-ஆன்', items: [
+            { id: 'm_swings', title: '5 ஃபுல் பேட் ஸ்விங் + விரல் ஸ்ட்ரெட்ச்', desc: 'கை தளர்வு இல்லாம பவர் ஆக்டிவேட்' },
+            { id: 'm_breath', title: '4-4-4 மூச்சுப் பயிற்சி (3 Rounds)', desc: 'கீழே இருக்கிற டைமர் யூஸ் பண்ணுங்க' },
+            { id: 'm_vis', title: '10 நொடி விஷுவலைசேஷன்', desc: 'முதல் பந்து பேட் நடுவுல படுற காட்சி மட்டும்' }
+          ]},
+          { offset: 0, label: 'T · கிரீஸ் பிளான்', items: [
+            { id: 'm_stop_tech', title: 'கிரிப் ரிலாக்ஸ் + டெக்னிக் செக் STOP', desc: 'மசில் மெமரிகிட்ட பொறுப்பை விடுங்க' },
+            { id: 'm_watch', title: 'லேசர் ஃபோகஸ் — "WATCH"', desc: 'ரிலீஸ் முதல் பேட் வரை பந்தை மட்டும் பாருங்க' },
+            { id: 'm_first5', title: 'முதல் 5 பந்து: மிடில் & சிங்கிள்', desc: 'பந்துக்குப் பந்து 2 நொடி பெருமூச்சு ரீசெட்' }
+          ]}
+        ],
+        netsItems: [
+          { id: 'n_trigger', title: 'கிளவுஸ் / பேட் டேப் Trigger', desc: 'ஒவ்வொரு பந்துக்கும் ஒரே சுவிட்ச்-ஆன் பழக்கம்' },
+          { id: 'n_watch6', title: 'முதல் 6 பந்து: Watch Only', desc: 'சிக்ஸ் இல்ல — பந்து சீமை மட்டும் பார்த்து மிடில்' },
+          { id: 'n_pressure10', title: 'கடைசி 10 பந்து: 1-Chance Pressure', desc: 'அவுட் ஆனா பேட்டிங் கட் ரூல் வச்சு சிக்ஸ் ஆடுங்க' },
+          { id: 'n_reset', title: '2 நொடி ரீசெட் பழக்கம்', desc: 'ரெண்டு அடி நடந்து பெருமூச்சு விட்டு அடுத்த பந்து' }
+        ]
+      }
+    };
+
+    // ==================== STATIC DATA ====================
+    const DAYS = [
+      { id: 'mon', short: 'Mon', full: 'Monday', workoutTitle: 'Chest, Shoulders & Forearms', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+      { id: 'tue', short: 'Tue', full: 'Tuesday', workoutTitle: 'Back, Biceps & Core', hairBadge: 'Oil + Shampoo', hairType: 'oil', hairRule: 'Oil (1hr) + Sulfate-Free Shampoo + Conditioner', morningType: 'IDLI/DOSA + 4PM SHAKE' },
+      { id: 'wed', short: 'Wed', full: 'Wednesday', workoutTitle: 'Agility, Calves & Core', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+      { id: 'thu', short: 'Thu', full: 'Thursday', workoutTitle: 'Shoulders, Triceps & Forearms', hairBadge: 'Water + Aloe', hairType: 'plain', hairRule: 'Water Rinse + Aloe Gel / Serum', morningType: 'IDLI/DOSA + 4PM SHAKE' },
+      { id: 'fri', short: 'Fri', full: 'Friday', workoutTitle: 'Arms, Forearms & Core', hairBadge: 'Oil + Shampoo', hairType: 'oil', hairRule: 'Oil (1hr) + Sulfate-Free Shampoo + Conditioner', morningType: 'OATS SHAKE DAY' },
+      { id: 'sat', short: 'Sat', full: 'Saturday', workoutTitle: 'Upper Pump + Stamina', hairBadge: 'Water Rinse', hairType: 'plain', hairRule: 'Water Rinse + Serum', morningType: 'OATS SHAKE DAY' },
+      { id: 'sun', short: 'Sun', full: 'Sunday', workoutTitle: 'Active Recovery / Match', hairBadge: 'Oil + Mild Wash', hairType: 'oil', hairRule: 'Oil (1hr) + Mild Shampoo + Conditioner', morningType: 'IDLI/DOSA + 4PM SHAKE' }
+    ];
+
+    const WORKOUTS = {
+      mon: [{ id: 'm1', name: 'Slow-Tempo Push-ups', target: '4×12–15' }, { id: 'm2', name: 'Decline Push-ups', target: '3×10' }, { id: 'm3', name: 'Pike Push-ups', target: '3×10' }, { id: 'm4', name: 'Wrist Curls', target: '3×20' }, { id: 'm5', name: 'Towel Grip Squeeze', target: '3×30s' }],
+      tue: [{ id: 't1', name: 'Backpack Rows', target: '4×15' }, { id: 't2', name: 'Towel Doorway Rows', target: '3×15' }, { id: 't3', name: 'Backpack Bicep Curls', target: '3×12' }, { id: 't4', name: 'Reverse Wrist Curls', target: '3×15' }, { id: 't5', name: 'Plank', target: '3×60s' }],
+      wed: [{ id: 'w1', name: 'Skipping / High Knees', target: '12m' }, { id: 'w2', name: 'Calf Raises', target: '4×25' }, { id: 'w3', name: 'Wall Sit', target: '3×40s' }, { id: 'w4', name: 'Russian Twists', target: '3×20' }, { id: 'w5', name: 'Side Planks', target: '3×30s' }],
+      thu: [{ id: 'th1', name: 'Wide Push-ups', target: '4×15' }, { id: 'th2', name: 'Pike Push-ups', target: '3×12' }, { id: 'th3', name: 'Chair Dips', target: '3×12' }, { id: 'th4', name: 'Lateral Raises', target: '3×15' }, { id: 'th5', name: 'Towel Wringing', target: '3×30s' }],
+      fri: [{ id: 'f1', name: 'Diamond Push-ups', target: '3×10' }, { id: 'f2', name: 'Hammer Curls', target: '3×15' }, { id: 'f3', name: 'Chair Dips', target: '3×12' }, { id: 'f4', name: 'Wrist Curls', target: '3×20' }, { id: 'f5', name: 'Leg Raises + Climbers', target: '3×15' }],
+      sat: [{ id: 's1', name: 'Push-ups (Max)', target: '3×Max' }, { id: 's2', name: 'Backpack Rows', target: '3×15' }, { id: 's3', name: 'Skipping', target: '15m' }, { id: 's4', name: 'Forearm Grip Holds', target: '3×40s' }, { id: 's5', name: 'Bicycle Crunches', target: '3×20' }],
+      sun: [{ id: 'su1', name: 'Cricket Match OR 15m Mobility', target: 'Recovery' }]
+    };
+
+    const WATER_SLOTS = [
+      { id: 'w1', time: '05:30 AM', ml: 500, note: 'Wake up' },
+      { id: 'w2', time: '06:30 AM', ml: 500, note: 'Workout' },
+      { id: 'w3', time: '10:30 AM', ml: 500, note: 'Morning Break' },
+      { id: 'w4', time: '01:00 PM', ml: 500, note: 'Lunch' },
+      { id: 'w5', time: '04:00 PM', ml: 500, note: 'Back Home' },
+      { id: 'w6', time: '05:45 PM', ml: 500, note: 'Cricket' },
+      { id: 'w7', time: '07:00 PM', ml: 500, note: 'Dinner + Night' }
+    ];
+
+    const FOOD_PLAN = {
+      mon: { morning: ['07:40 AM', 'Oats-Peanut Shake (Full) + 2 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Chicken / Soya / Dal + Curd · 50g Pottukadalai'], evening: ['04:15 PM', '1 Banana + Roasted Peanuts'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      tue: { morning: ['07:40 AM', '2–3 Idli/Dosa + 3 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Dal + 100g Paneer + Curd · 50g Pottukadalai'], evening: ['04:00 PM', 'Pre-Cricket Shake (Milk + Banana + Peanuts)'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      wed: { morning: ['07:40 AM', 'Oats-Peanut Shake (Full) + 2 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Chicken / Dal + Greens + Curd · Pottukadalai'], evening: ['04:15 PM', 'Sprouts / Pottukadalai + 1 Banana'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      thu: { morning: ['07:40 AM', '2–3 Idli/Dosa + 3 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Dal + 100g Paneer + Curd · Pottukadalai'], evening: ['04:00 PM', 'Pre-Cricket Shake (Milk + Banana + Peanuts)'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      fri: { morning: ['07:40 AM', 'Oats-Peanut Shake (Full) + 2 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Chicken / Soya + Curd · Pottukadalai'], evening: ['04:15 PM', '1 Banana + Roasted Peanuts'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      sat: { morning: ['07:40 AM', 'Oats-Peanut Shake (Full) + 2 Boiled Eggs'], afternoon: ['01:00 PM', 'Rice + Dal + 100g Paneer + Curd'], evening: ['04:15 PM', 'Pottukadalai + Peanuts / Banana'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+      sun: { morning: ['07:45 AM', 'Idli/Dosa + 3 Eggs / Omelette'], afternoon: ['01:00 PM', 'Rice + Chicken Gravy + Veg + Curd'], evening: ['04:00 PM', 'Recovery Shake (Milk + Banana + Peanuts)'], night: ['07:00 PM', 'Rice/Dosa + 50g Soya + 2 Eggs + Curd'] }
+    };
+
+    const ALERTS = [
+      { hm: '05:30', t: '💧 Wake Up + 500ml Water' }, { hm: '06:00', t: '💪 Workout + Cricket Drills' },
+      { hm: '08:15', t: '🚌 Leave for College' }, { hm: '10:30', t: '💧 Water 500ml' },
+      { hm: '13:00', t: '💧 Lunch + Water' }, { hm: '16:00', t: '💧 Back Home + Fuel' },
+      { hm: '17:00', t: '🏏 Cricket Practice' }, { hm: '19:00', t: '🍽️ Light Dinner' },
+      { hm: '20:00', t: '📵 Deep Work — Zero Reels' }, { hm: '22:30', t: '😴 Phone OFF & Sleep' }
+    ];
+
+    // ==================== STATE ====================
+    const STORE = 'routine_os_v3_data';
+    const THEME_K = 'routine_os_cobalt_theme';
+    const LANG_K = 'routine_os_lang';
+    const API_K = 'routine_os_gemini_api_key';
+    const MODEL_K = 'routine_os_gemini_model';
+    const VALID_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+    const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const offsetKey = n => { const d = new Date(); d.setDate(d.getDate() - n); return fmtDate(d); };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    let todayKey = fmtDate(new Date());
+    let todayWd = dayMap[new Date().getDay()];
+    let curLang = localStorage.getItem(LANG_K) || 'en';
+    const T = () => I18N[curLang] || I18N.en;
+
+    let app = {
+      alertsEnabled: false, bestStreak: 0, physiqueLogs: [], customNote: '',
+      aiHistory: [], lastWeeklyReview: '', matchDay: { active: false, date: todayKey, time: '16:30', checks: {} }, days: {}
+    };
+
+    function dayRec(k = todayKey) {
+      if (!app.days[k]) app.days[k] = { slots: {}, exercises: {}, reps: {}, water: {}, shakeDone: false, pomodoros: 0, netsChecks: {}, netsBalls: { first6: 0, last10: 0 }, aiCustomSlots: null, aiReply: '', aiBackupSlots: null, aiBackupReply: '' };
+      const r = app.days[k];
+      if (!r.netsChecks) r.netsChecks = {};
+      if (!r.netsBalls) r.netsBalls = { first6: 0, last10: 0 };
+      return r;
+    }
+
+    function expireMatch() {
+      const m = app.matchDay;
+      if (m.date && m.date < todayKey) app.matchDay = { active: false, date: todayKey, time: m.time || '16:30', checks: {} };
+    }
+
+    function checkDateRollover() {
+      const nowKey = fmtDate(new Date());
+      if (nowKey !== todayKey) {
+        const wasToday = (selDay === todayWd);
+        todayKey = nowKey;
+        todayWd = dayMap[new Date().getDay()];
+        if (wasToday) selDay = todayWd;
+        expireMatch(); dayRec(todayKey); renderAll();
+      }
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE);
+        if (raw) {
+          const p = JSON.parse(raw);
+          app = { ...app, ...p, matchDay: p.matchDay || app.matchDay, days: p.days || {} };
+          if (!app.matchDay.checks) app.matchDay.checks = {};
+        }
+      } catch {}
+      expireMatch(); dayRec(todayKey);
+    }
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(app)); } catch {} };
+
+    let selDay = todayWd, openSlot = null, lastAlertMin = '';
+
+    // ==================== LANGUAGE & THEME ====================
+    function setLang(l) {
+      curLang = l === 'ta' ? 'ta' : 'en';
+      localStorage.setItem(LANG_K, curLang);
+      applyLang(); renderAll();
+      toast(curLang === 'ta' ? 'மொழி: தமிழ்' : 'Language: English');
+    }
+
+    function applyLang() {
+      const t = T();
+      document.documentElement.lang = curLang;
+      document.getElementById('lang-en').classList.toggle('active', curLang === 'en');
+      document.getElementById('lang-ta').classList.toggle('active', curLang === 'ta');
+      document.getElementById('ai-input').placeholder = t.aiPlaceholder;
+      document.getElementById('ai-go-btn').textContent = t.aiBtn;
+      document.getElementById('match-cue-box').innerHTML = t.matchCueHTML;
+      document.getElementById('b-status').textContent = t.breathHint;
+      if (!bOn) document.getElementById('b-btn').textContent = t.breathStart;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      document.getElementById('cmd-chips').innerHTML = t.chips.map(([lbl, prompt]) =>
+        `<button onclick="quickAsk('${prompt.replace(/'/g, "\\'")}')" class="chip">${lbl}</button>`
+      ).join('');
+    }
+
+    function applyTheme(t) {
+      const m = t === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', m);
+      localStorage.setItem(THEME_K, m);
+      document.getElementById('t-day').classList.toggle('active', m === 'light');
+      document.getElementById('t-night').classList.toggle('active', m === 'dark');
+      const mt = document.getElementById('meta-theme-color');
+      if (mt) mt.setAttribute('content', m === 'light' ? '#f3f7fc' : '#050811');
+    }
+    function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark'); }
+
+    // ==================== VOICE INPUT ====================
+    let recognition = null, isListening = false;
+
+    function toggleVoice() {
+      const input = document.getElementById('ai-input');
+      const micBtn = document.getElementById('mic-btn');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!window.isSecureContext) {
+        toast('Mic works only on HTTPS (GitHub Pages)', 3200);
+        input.focus();
+        return;
+      }
+      if (!SR) {
+        toast('Browser mic unsupported — use keyboard 🎤', 3200);
+        input.focus();
+        return;
+      }
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch {}
+        return;
+      }
+
+      recognition = new SR();
+      recognition.lang = curLang === 'ta' ? 'ta-IN' : 'en-IN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+      let heard = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('listening');
+        input.placeholder = T().listening;
+        toast(T().listening, 1800);
+      };
+      recognition.onresult = (ev) => {
+        let tr = '';
+        for (let i = 0; i < ev.results.length; i++) tr += ev.results[i][0].transcript;
+        if (tr.trim()) { input.value = tr.trim(); heard = true; }
+      };
+      recognition.onerror = (e) => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        input.placeholder = T().aiPlaceholder;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          toast('Allow Mic permission in browser settings', 3500);
+        } else if (e.error === 'network') {
+          toast('Browser blocked Speech API (use Chrome or keyboard 🎤)', 3800);
+          input.focus();
+        } else if (e.error === 'no-speech') {
+          toast('No speech heard — tap mic & speak', 2400);
+        } else {
+          toast(`Mic error: ${e.error}`, 3000);
+        }
+      };
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        input.placeholder = T().aiPlaceholder;
+        if (heard && input.value.trim().length > 2) runGeminiPivot();
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        toast('Mic busy — try again or use keyboard 🎤', 2800);
+        input.focus();
+      }
+    }
+
+    // ==================== TOAST & AUDIO ====================
+    let toastT = null;
+    function toast(msg, ms = 2400) {
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
+    }
+    function chime() {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        const c = window._ac || (window._ac = new C()); c.resume();
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.frequency.setValueAtTime(f, c.currentTime + i * 0.11);
+          g.gain.setValueAtTime(0.001, c.currentTime + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.11, c.currentTime + i * 0.11 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.11 + 0.34);
+          o.connect(g); g.connect(c.destination);
+          o.start(c.currentTime + i * 0.11); o.stop(c.currentTime + i * 0.11 + 0.36);
+        });
+      } catch {}
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`dock-${v}`).classList.add('active');
+      if (v === 'cricket') renderCricket();
+      if (v === 'fuel') { renderWater(); renderFood(); renderHair(); }
+      if (v === 'stats') renderStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function setCricketSub(sub) {
+      document.getElementById('cricket-match-pane').classList.toggle('hidden', sub !== 'match');
+      document.getElementById('cricket-nets-pane').classList.toggle('hidden', sub !== 'nets');
+      document.getElementById('csub-match').classList.toggle('active', sub === 'match');
+      document.getElementById('csub-nets').classList.toggle('active', sub === 'nets');
+    }
+    function setFuelSub(sub) {
+      ['water', 'food', 'care'].forEach(k => {
+        document.getElementById(`fuel-${k}-pane`).classList.toggle('hidden', k !== sub);
+        document.getElementById(`fsub-${k}`).classList.toggle('active', k === sub);
+      });
+    }
+
+    // ==================== SETTINGS & GEMINI API ====================
+    const getKey = () => (localStorage.getItem(API_K) || '').trim();
+    const getModel = () => { const m = localStorage.getItem(MODEL_K); return VALID_MODELS.includes(m) ? m : 'gemini-2.5-flash'; };
+
+    function syncAiUI() {
+      const ok = !!getKey();
+      document.getElementById('ai-dot').classList.toggle('ok', ok);
+      const mp = document.getElementById('modal-ai-pill');
+      mp.textContent = ok ? 'Connected ✓' : 'Not Set';
+      mp.className = `pill ${ok ? 'emerald' : 'amber'}`;
+      document.getElementById('m-alerts-btn').textContent = `🔔 Alerts: ${app.alertsEnabled ? 'ON' : 'OFF'}`;
+    }
+    function openSettings() {
+      document.getElementById('m-key').value = getKey();
+      document.getElementById('m-model').value = getModel();
+      syncAiUI();
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function saveKey() {
+      const k = document.getElementById('m-key').value.trim();
+      if (!k) { toast('Paste API Key'); return; }
+      localStorage.setItem(API_K, k);
+      localStorage.setItem(MODEL_K, document.getElementById('m-model').value);
+      syncAiUI(); closeSettings(); toast('✨ Gemini Connected!');
+    }
+    function clearKey() { localStorage.removeItem(API_K); document.getElementById('m-key').value = ''; syncAiUI(); toast('Key removed'); }
+    function toggleAlerts() { app.alertsEnabled = !app.alertsEnabled; save(); syncAiUI(); if (app.alertsEnabled) chime(); toast(`Alerts ${app.alertsEnabled ? 'ON' : 'OFF'}`); }
+    function resetTodayAll() {
+      if (!confirm("Reset today's checkmarks & water?")) return;
+      const r = dayRec(); r.slots = {}; r.water = {}; r.exercises = {}; r.reps = {}; r.shakeDone = false; r.aiCustomSlots = null; r.aiReply = '';
+      save(); renderAll(); closeSettings(); toast('Today reset');
+    }
+
+    function showCmdChips(show) { document.getElementById('cmd-chips').classList.toggle('hidden', !show); }
+    function quickAsk(txt) { document.getElementById('ai-input').value = txt; runGeminiPivot(); }
+
+    async function callGemini(key, model, payload) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      let res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) });
+      if ([400, 401, 403].includes(res.status)) {
+        const r2 = await fetch(`${url}?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (r2.ok) return r2;
+        res = r2;
+      }
+      return res;
+    }
+
+    async function runGeminiPivot() {
+      const ask = document.getElementById('ai-input').value.trim();
+      if (!ask) { showCmdChips(true); return; }
+      const key = getKey();
+      if (!key) { openSettings(); toast('Save Gemini API Key first'); return; }
+
+      if (selDay !== todayWd) { selDay = todayWd; renderDayStrip(); }
+      const btn = document.getElementById('ai-go-btn');
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = '...';
+
+      const r = dayRec();
+      const dayObj = DAYS.find(d => d.id === todayWd);
+      const curSlots = getSlots(dayObj).map(s => ({ id: s.id, time: s.time, title: s.title, tag: s.tag, tagColor: s.tagColor, done: !!r.slots[s.id], widget: s.widget || null, details: s.details || [] }));
+      const replyLang = curLang === 'ta' ? 'Tamil' : 'concise English';
+
+      const sys = `You are Saran's Routine OS v3.0 assistant.
+Rules:
+1. NEVER remove or uncheck slots where done=true (keep exact id).
+2. Gracefully adapt remaining slots for sudden plan changes (movie, afternoon nets, match, fatigue) without guilt.
+3. Keep widget="workout" (r2), "nets" (practice), "pomo" (deep work), "match" (cricket match).
+4. If user mentions a cricket match with a time, return match_update.enabled=true with YYYY-MM-DD and 24h HH:MM.
+5. Write "reply" and any new slot titles/details in ${replyLang}.
+Return ONLY valid JSON:
+{"reply":"Short 1-2 sentence summary","match_update":{"enabled":false,"date":"YYYY-MM-DD","time":"HH:MM"},"slots":[{"id":"r1","time":"05:30 - 06:00","title":"...","tag":"Short","tagColor":"cobalt|cyan|emerald|amber|rose","widget":null,"details":["..."]}]}`;
+
+      const payload = {
+        system_instruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify({ today: todayKey, weekday: dayObj.full, now: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }), water_l: waterLiters(), recent: (app.aiHistory || []).slice(-4), current_slots: curSlots, request: ask }) }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+      };
+
+      try {
+        const res = await callGemini(key, getModel(), payload);
+        if (!res.ok) throw new Error(`API ${res.status}`);
+        const d = await res.json();
+        const txt = (d?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const out = JSON.parse(txt);
+
+        r.aiBackupSlots = r.aiCustomSlots ? JSON.parse(JSON.stringify(r.aiCustomSlots)) : null;
+        r.aiBackupReply = r.aiReply || '';
+
+        if (Array.isArray(out.slots) && out.slots.length) {
+          r.aiCustomSlots = out.slots.map((s, i) => ({
+            id: String(s.id || '').replace(/[^\w-]/g, '') || `ai_${Date.now()}_${i}`, time: s.time || '', title: s.title || 'Task',
+            tag: s.tag || 'AI', tagColor: ['cobalt', 'cyan', 'emerald', 'amber', 'rose'].includes(s.tagColor) ? s.tagColor : 'cobalt',
+            widget: ['workout', 'nets', 'pomo', 'match'].includes(s.widget) ? s.widget : null,
+            details: Array.isArray(s.details) ? s.details : []
+          }));
+          curSlots.filter(x => x.done && !r.aiCustomSlots.some(y => y.id === x.id)).forEach(x => r.aiCustomSlots.push(x));
+          r.aiCustomSlots.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+        }
+        if (out.match_update?.enabled) {
+          app.matchDay.active = true;
+          if (out.match_update.date) app.matchDay.date = out.match_update.date;
+          if (out.match_update.time) app.matchDay.time = out.match_update.time;
+        }
+        r.aiReply = out.reply || out.reply_tamil || 'Schedule updated!';
+        app.aiHistory = (app.aiHistory || []).concat({ date: todayKey, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }), ask, reply: r.aiReply }).slice(-15);
+
+        document.getElementById('ai-input').value = '';
+        showCmdChips(false); save(); renderAll(); toast('✨ Schedule updated');
+      } catch (e) {
+        toast(`Error: ${e.message}`, 4000);
+      } finally {
+        btn.disabled = false; btn.textContent = T().aiBtn;
+      }
+    }
+
+    function undoAi() {
+      const r = dayRec(); r.aiCustomSlots = r.aiBackupSlots; r.aiReply = r.aiBackupReply || '';
+      r.aiBackupSlots = null; r.aiBackupReply = ''; save(); renderToday(); renderStats(); toast('↩ Reverted');
+    }
+    function resetAi() {
+      const r = dayRec(); r.aiCustomSlots = null; r.aiReply = ''; r.aiBackupSlots = null;
+      save(); renderToday(); renderStats(); toast('↺ Default restored');
+    }
+
+    // ==================== POMODORO (DRIFT-FREE) ====================
+    let pomo = { mode: 'focus', sec: 2700, run: false, id: null };
+    const fmtPomo = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    function updPomo() {
+      const a = document.getElementById('p-disp'); if (a) a.textContent = fmtPomo(pomo.sec);
+      const b = document.getElementById('p-btn'); if (b) b.textContent = pomo.run ? 'Pause' : 'Start';
+    }
+    function setPomo(m, e) { e?.stopPropagation(); clearInterval(pomo.id); pomo.run = false; pomo.mode = m; pomo.sec = m === 'focus' ? 2700 : 600; renderToday(); }
+    function resetPomo(e) { e?.stopPropagation(); clearInterval(pomo.id); pomo.run = false; pomo.sec = pomo.mode === 'focus' ? 2700 : 600; updPomo(); }
+    function togglePomo(e) {
+      e?.stopPropagation();
+      if (pomo.run) { clearInterval(pomo.id); pomo.run = false; updPomo(); }
+      else {
+        pomo.run = true; updPomo();
+        const end = Date.now() + pomo.sec * 1000;
+        pomo.id = setInterval(() => {
+          pomo.sec = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          if (pomo.sec <= 0) {
+            clearInterval(pomo.id); pomo.run = false; chime();
+            if (pomo.mode === 'focus') { dayRec().pomodoros++; save(); pomo.mode = 'break'; pomo.sec = 600; toast('🎉 45m Focus Done!'); }
+            else { pomo.mode = 'focus'; pomo.sec = 2700; toast('⚡ Focus Ready'); }
+            renderToday(); renderStats();
+          } else updPomo();
+        }, 1000);
+      }
+    }
+
+    // ==================== ROUTINE BUILDER ====================
+    function workoutHTML(d) {
+      const r = selDay === todayWd ? dayRec() : { exercises: {}, reps: {} };
+      return `<div class="col-sm">${(WORKOUTS[d.id] || []).map(ex => {
+        const ok = !!r.exercises[ex.id];
+        return `<div class="tile between" style="padding:8px 10px;">
+          <button onclick="togEx(event,'${ex.id}')" style="background:none;border:none;color:var(--text);display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;min-width:0;flex:1;">
+            <span class="chk ${ok ? 'on' : ''}" style="width:18px;height:18px;min-width:18px;font-size:0.62rem;">✓</span>
+            <span class="t-xs" style="${ok ? 'text-decoration:line-through;color:var(--muted);' : ''}">${ex.name} <span class="mono muted">(${ex.target})</span></span>
+          </button>
+          <input type="text" value="${esc(r.reps[ex.id])}" placeholder="reps" onclick="event.stopPropagation()" oninput="setRep('${ex.id}',this.value)" class="rep-input mono"/>
+        </div>`;
+      }).join('')}<div class="tile t-xs" style="background:var(--cyan-soft);color:var(--cyan);">🏏 15m Cricket Drills + 💧 500ml Water</div></div>`;
+    }
+
+    function netsHTML() {
+      const r = dayRec();
+      return `<div class="col-sm t-xs" onclick="event.stopPropagation()">
+        <div class="g2">
+          <div class="tile between"><span>Watch 6: <strong class="mono" style="color:var(--cobalt);">${r.netsBalls.first6||0}/6</strong></span><button onclick="incBall('first6',6,event)" class="btn sm cobalt">+1</button></div>
+          <div class="tile between"><span>1-Ch 10: <strong class="mono" style="color:var(--amber);">${r.netsBalls.last10||0}/10</strong></span><button onclick="incBall('last10',10,event)" class="btn sm amber">+1</button></div>
+        </div>
+        <button onclick="switchView('cricket');setCricketSub('nets')" class="btn sm cyan full">Open Nets Protocol →</button>
+      </div>`;
+    }
+
+    function pomoHTML() {
+      const r = dayRec();
+      return `<div class="tile col-sm" onclick="event.stopPropagation()" style="border-color:var(--border-hi);">
+        <div class="between">
+          <div class="row" style="gap:5px;">
+            <button onclick="setPomo('focus',event)" class="btn sm ${pomo.mode==='focus'?'cobalt':''}">45m</button>
+            <button onclick="setPomo('break',event)" class="btn sm ${pomo.mode==='break'?'cyan':''}">10m</button>
+          </div>
+          <span class="pill cobalt">${r.pomodoros||0}/2 Sessions</span>
+        </div>
+        <div class="between">
+          <span id="p-disp" class="mono" style="font-size:1.7rem;font-weight:800;">${fmtPomo(pomo.sec)}</span>
+          <div class="row" style="gap:6px;">
+            <button id="p-btn" onclick="togglePomo(event)" class="btn sm cobalt">${pomo.run?'Pause':'Start'}</button>
+            <button onclick="resetPomo(event)" class="btn sm" title="Reset Timer">↺</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function defaultSlots(d) {
+      const sun = d.id === 'sun';
+      const arr = [
+        { id: 'r1', time: '05:30 - 06:00', title: 'Wake Up & Hydrate', tag: '500ml', tagColor: 'cyan', widget: null, details: ['Brush → 500ml Water + 2m Stretch'] },
+        { id: 'r2', time: '06:00 - 07:00', title: 'Home Workout + Drills', tag: sun ? 'Recovery' : 'Lean Bulk', tagColor: 'cobalt', widget: 'workout', details: [d.workoutTitle] },
+        { id: 'r3', time: '07:00 - 08:15', title: 'Morning Prep', tag: d.hairBadge, tagColor: d.hairType === 'oil' ? 'cobalt' : 'cyan', widget: null, details: [`Bath (${d.hairBadge})`, 'Dry Skin Routine + Breakfast'] }
+      ];
+      if (sun) {
+        arr.push(
+          { id: 'r4', time: '08:30 - 12:30', title: 'Cricket Match / Deep Work', tag: 'Sunday', tagColor: 'amber', widget: null, details: ['Match OR Deep Work'] },
+          { id: 'r5', time: '13:00 - 16:00', title: 'Lunch + 30m Nap + Plan', tag: 'Reset', tagColor: 'cyan', widget: null, details: ['Lunch → Power Nap → Weekly Plan'] }
+        );
+      } else {
+        arr.push(
+          { id: 'r4', time: '08:15 - 09:00', title: 'Travel to College', tag: '8:15 Sharp', tagColor: 'amber', widget: null, details: ['45m commute · Zero Reels'] },
+          { id: 'r5', time: '09:00 - 15:15', title: 'College', tag: 'No Junk', tagColor: 'amber', widget: null, details: ['1.5L Water across breaks + 1 PM Lunch'] },
+          { id: 'r6', time: '15:15 - 16:00', title: 'Travel Home', tag: 'Commute', tagColor: 'cyan', widget: null, details: ['Reach home by 4:00 PM'] }
+        );
+      }
+      arr.push(
+        { id: 'r7', time: '16:00 - 17:00', title: 'Rest + Pre-Cricket Fuel', tag: 'Fuel', tagColor: 'amber', widget: null, details: ['20m Rest + Shake / Banana & Peanuts'] },
+        { id: 'r8', time: '17:00 - 18:30', title: 'Cricket Practice (Nets)', tag: 'Nets', tagColor: 'emerald', widget: 'nets', details: ['First 6 Watch + Last 10 1-Chance + 500ml Water'] },
+        { id: 'r9', time: '19:00 - 19:45', title: 'Light Dinner', tag: 'Protein', tagColor: 'amber', widget: null, details: ['Rice/Dosa + 50g Soya + 2 Eggs + Curd'] },
+        { id: 'r10', time: '20:00 - 22:15', title: 'Deep Work (No Reels)', tag: '45+10 Pomo', tagColor: 'cobalt', widget: 'pomo', details: ['2 × 45m Focus · Phone away'] },
+        { id: 'r11', time: '22:15 - 22:30', title: 'Night Care & Sleep', tag: '10:30 PM', tagColor: 'cyan', widget: null, details: ['Night Moisturizer → Phone OFF by 10:30 PM'] }
+      );
+      return arr;
+    }
+
+    function getSlots(d) {
+      const base = defaultSlots(d);
+      if (d.id !== todayWd) return base;
+      const r = dayRec();
+      return (r.aiCustomSlots && r.aiCustomSlots.length) ? r.aiCustomSlots : base;
+    }
+
+    function slotBody(s, dayObj) {
+      if (s.widget === 'workout') return workoutHTML(dayObj);
+      if (s.widget === 'nets') return netsHTML();
+      if (s.widget === 'pomo') return pomoHTML();
+      if (s.widget === 'match') return `<div class="col-sm t-xs" onclick="event.stopPropagation()">${(s.details||[]).map(x=>`<div class="tile">${esc(x)}</div>`).join('')}<button onclick="switchView('cricket');setCricketSub('match')" class="btn sm amber full">Open Match Day T-Minus →</button></div>`;
+      return `<div class="col-sm t-xs soft">${(s.details && s.details.length ? s.details : ['Stay consistent']).map(x=>`<div class="tile">${esc(x)}</div>`).join('')}</div>`;
+    }
+
+    // ==================== RENDERS ====================
+    function renderDayStrip() {
+      document.getElementById('day-strip').innerHTML = DAYS.map(d => `
+        <button onclick="pickDay('${d.id}')" class="day-btn ${d.id===selDay?'active':''}">
+          <span>${d.short}</span><span class="day-dot ${d.id===todayWd?'today':''}"></span>
+        </button>`).join('');
+    }
+
+    const slotWater = id => ((todayWd === 'sun'
+      ? { r1: ['w1'], r2: ['w2'], r4: ['w3'], r5: ['w4'], r7: ['w5'], r8: ['w6'], r9: ['w7'] }
+      : { r1: ['w1'], r2: ['w2'], r5: ['w3', 'w4'], r7: ['w5'], r8: ['w6'], r9: ['w7'] })[id] || []);
+
+    function waterChipsHTML(id) {
+      if (selDay !== todayWd) return '';
+      const ws = slotWater(id);
+      if (!ws.length) return '';
+      const r = dayRec();
+      return `<div class="water-chip-row">${ws.map(w => {
+        const x = WATER_SLOTS.find(a => a.id === w), ok = !!r.water[w];
+        return `<button onclick="event.stopPropagation();togWater('${w}')" aria-pressed="${ok}" class="w-chip ${ok ? 'on' : ''}">💧 ${x.time}${ok ? ' ✓' : ''}</button>`;
+      }).join('')}</div>`;
+    }
+
+    function renderToday() {
+      const d = DAYS.find(x => x.id === selDay), slots = getSlots(d);
+      const r = selDay === todayWd ? dayRec() : { slots: {}, exercises: {}, reps: {}, water: dayRec().water };
+
+      document.getElementById('today-match-strip').classList.toggle('hidden', !app.matchDay.active);
+      updMatchCD();
+
+      const fb = document.getElementById('ai-feedback');
+      if (selDay === todayWd && r.aiCustomSlots && r.aiReply) {
+        fb.classList.remove('hidden');
+        document.getElementById('ai-feedback-txt').innerHTML = `<strong style="color:var(--cyan);">AI:</strong> ${esc(r.aiReply)}`;
+        document.getElementById('btn-undo-ai').classList.toggle('hidden', !r.aiBackupSlots && !r.aiBackupReply);
+      } else fb.classList.add('hidden');
+
+      document.getElementById('day-name').textContent = d.full + (selDay === todayWd && r.aiCustomSlots ? ' · AI' : '');
+      document.getElementById('day-workout-sub').textContent = d.workoutTitle;
+      const done = slots.filter(s => r.slots[s.id]).length;
+      document.getElementById('day-prog-txt').textContent = `${done}/${slots.length}`;
+      document.getElementById('day-prog-bar').style.width = `${slots.length ? Math.round((done/slots.length)*100) : 0}%`;
+
+      const wl = parseFloat(waterLiters());
+      document.getElementById('mini-water-l').textContent = wl.toFixed(1);
+      document.getElementById('mini-water-bar').style.width = `${Math.min(100, Math.round((wl/3.5)*100))}%`;
+
+      document.getElementById('routine-list').innerHTML = slots.map(s => {
+        const ok = !!r.slots[s.id], op = openSlot === s.id;
+        return `<div class="slot ${ok ? 'done' : ''}">
+          <div onclick="togOpen('${s.id}')" class="slot-hd">
+            <button onclick="togSlot(event,'${s.id}')" class="chk ${ok ? 'on' : ''}">✓</button>
+            <div style="flex:1;min-width:0;">
+              <div class="row" style="gap:6px;"><span class="slot-time mono">${esc(s.time)}</span><span class="pill ${s.tagColor||'cobalt'}">${esc(s.tag)}</span></div>
+              <div class="slot-ttl">${esc(s.title)}</div>
+              ${waterChipsHTML(s.id)}
+            </div>
+            <svg class="chev ${op?'open':''}" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+          <div class="acc ${op?'open':''}"><div class="acc-in"><div class="slot-bd">${slotBody(s, d)}</div></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== CRICKET ====================
+    function toggleMatchMode() { app.matchDay.active = !app.matchDay.active; save(); renderCricket(); renderToday(); toast(app.matchDay.active ? '🏏 Match Mode ON' : 'Match Mode OFF'); }
+    function saveMatchTime() { if (document.getElementById('m-date').value !== app.matchDay.date) app.matchDay.checks = {}; app.matchDay.date = document.getElementById('m-date').value || todayKey; app.matchDay.time = document.getElementById('m-time').value || '16:30'; app.matchDay.active = true; save(); renderCricket(); renderToday(); toast('T-Minus updated'); }
+    function quickMatch(hm) { app.matchDay.date = document.getElementById('m-date').value || todayKey; app.matchDay.time = hm; app.matchDay.active = true; save(); renderCricket(); renderToday(); toast(`Match set: ${hm}`); }
+    function matchDt() { const { date, time } = app.matchDay; if (!date || !time) return null; const x = new Date(`${date}T${time}:00`); return isNaN(x.getTime()) ? null : x; }
+    const fmt12 = dt => dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    function togMatchChk(id) { app.matchDay.checks[id] = !app.matchDay.checks[id]; save(); renderCricket(); }
+
+    function updMatchCD() {
+      const dt = matchDt(); if (!dt) return;
+      const diff = dt.getTime() - Date.now();
+      const lbl = `${dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${fmt12(dt)}`;
+      const big = document.getElementById('m-cd-big'), sub = document.getElementById('m-cd-sub'), sc = document.getElementById('strip-countdown');
+      if (diff > 0) {
+        const tm = Math.floor(diff/60000), d = Math.floor(tm/1440), h = Math.floor((tm%1440)/60), m = tm%60;
+        big.textContent = curLang === 'ta' ? `⏳ இன்னும் ${d?d+' நாள் ':''}${h?h+' மணி ':''}${m} நிமிஷம்` : `⏳ Starts in ${d?d+'d ':''}${h?h+'h ':''}${m}m`;
+        sub.textContent = lbl; sc.textContent = `${d?d+'d ':''}${h?h+'h ':''}${m}m left`;
+      } else if (diff > -14400000) {
+        big.textContent = '🔥 MATCH LIVE — WATCH THE BALL'; sub.textContent = lbl; sc.textContent = 'LIVE';
+      } else { big.textContent = curLang === 'ta' ? '✅ கடந்த மேட்ச்' : '✅ Past Match Date'; sub.textContent = lbl; sc.textContent = lbl; }
+    }
+
+    function renderCricket() {
+      const m = app.matchDay, t = T();
+      document.getElementById('m-date').value = m.date || todayKey;
+      document.getElementById('m-time').value = m.time || '16:30';
+      const tb = document.getElementById('match-toggle-btn');
+      tb.textContent = m.active ? 'ON ✓' : 'OFF'; tb.className = `btn sm ${m.active ? 'amber' : ''}`;
+      const dt = matchDt();
+
+      document.getElementById('tminus-list').innerHTML = t.matchGroups.map(g => {
+        const clk = dt ? fmt12(new Date(dt.getTime() + g.offset * 60000)) : '--:--';
+        return `<div class="bento col-sm" style="padding:13px;">
+          <div class="between"><span class="lbl" style="color:var(--amber);margin:0;">${g.label}</span><span class="pill amber">${clk}</span></div>
+          ${g.items.map(it => {
+            const ok = !!m.checks[it.id];
+            return `<div onclick="togMatchChk('${it.id}')" class="tile" style="cursor:pointer;display:flex;gap:10px;align-items:flex-start;${ok?'opacity:0.6;':''}">
+              <span class="chk ${ok?'on':''}" style="width:20px;height:20px;min-width:20px;font-size:0.66rem;">✓</span>
+              <div><div class="t-xs" style="font-weight:700;${ok?'text-decoration:line-through;color:var(--muted);':''}">${it.title}</div><div class="t-xs muted" style="font-size:0.7rem;">${it.desc}</div></div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+      updMatchCD();
+
+      const r = dayRec();
+      document.getElementById('n-first6').textContent = `${r.netsBalls.first6||0} / 6`;
+      document.getElementById('n-last10').textContent = `${r.netsBalls.last10||0} / 10`;
+      document.getElementById('nets-list').innerHTML = t.netsItems.map(it => {
+        const ok = !!r.netsChecks[it.id];
+        return `<div onclick="togNets('${it.id}')" class="bento" style="padding:13px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;${ok?'opacity:0.6;':''}">
+          <span class="chk ${ok?'on':''}" style="width:20px;height:20px;min-width:20px;font-size:0.66rem;">✓</span>
+          <div><div class="t-xs" style="font-weight:700;${ok?'text-decoration:line-through;color:var(--muted);':''}">${it.title}</div><div class="t-xs muted" style="font-size:0.7rem;">${it.desc}</div></div>
+        </div>`;
+      }).join('');
+    }
+
+    let bInt = null, bOn = false;
+    function toggleBreath() {
+      if (bOn) { stopBreath(false); return; }
+      bOn = true; document.getElementById('b-btn').textContent = T().breathStop;
+      const labels = T().breathPhases;
+      const ph = [{ l: labels[0], c: 'b-in' }, { l: labels[1], c: 'b-hd' }, { l: labels[2], c: 'b-ex' }];
+      let rd = 1, i = 0, s = 4;
+      const tick = () => {
+        document.getElementById('b-ring').className = `breath-ring ${ph[i].c}`;
+        document.getElementById('b-phase').textContent = ph[i].l;
+        document.getElementById('b-sec').textContent = s;
+        document.getElementById('b-status').textContent = `Round ${rd} / 3`;
+        if (--s < 0) { if (++i >= 3) { i = 0; if (++rd > 3) { stopBreath(true); return; } } s = 4; }
+      };
+      tick(); bInt = setInterval(tick, 1000);
+    }
+    function stopBreath(done) {
+      clearInterval(bInt); bOn = false; document.getElementById('b-btn').textContent = T().breathStart;
+      document.getElementById('b-ring').className = 'breath-ring';
+      if (done) { chime(); document.getElementById('b-phase').textContent = 'Done ✓'; document.getElementById('b-sec').textContent = '✓'; app.matchDay.checks['m_breath'] = true; save(); renderCricket(); toast('✅ 4-4-4 Done'); }
+      else { document.getElementById('b-phase').textContent = 'Ready'; document.getElementById('b-sec').textContent = '4'; }
+    }
+
+    function incBall(k, max, e) {
+      e?.stopPropagation(); const r = dayRec();
+      r.netsBalls[k] = Math.min(max, (r.netsBalls[k]||0) + 1);
+      if (k === 'first6' && r.netsBalls[k] === 6) r.netsChecks['n_watch6'] = true;
+      if (k === 'last10' && r.netsBalls[k] === 10) r.netsChecks['n_pressure10'] = true;
+      save(); renderCricket(); renderToday();
+    }
+    function resetBall(k) { dayRec().netsBalls[k] = 0; dayRec().netsChecks[k === 'first6' ? 'n_watch6' : 'n_pressure10'] = false; save(); renderCricket(); renderToday(); }
+    function togNets(id) { const r = dayRec(); r.netsChecks[id] = !r.netsChecks[id]; save(); renderCricket(); renderToday(); }
+
+    // ==================== WATER, FOOD, CARE, STATS ====================
+    function waterLiters() { const r = dayRec(); return (WATER_SLOTS.reduce((a, s) => a + (r.water[s.id] ? s.ml : 0), 0) / 1000).toFixed(1); }
+    function quickAddWaterSlot() {
+      const r = dayRec();
+      const next = WATER_SLOTS.find(s => !r.water[s.id]);
+      if (next) { r.water[next.id] = true; save(); renderToday(); renderWater(); renderStats(); toast(`💧 ${waterLiters()} / 3.5 L`); }
+      else toast('💧 3.5L Target Complete!');
+    }
+    function togWater(id) { const r = dayRec(); r.water[id] = !r.water[id]; save(); renderWater(); renderToday(); renderStats(); }
+    function renderWater() {
+      const r = dayRec(); let ml = 0;
+      document.getElementById('w-slots').innerHTML = WATER_SLOTS.map(s => {
+        const ok = !!r.water[s.id]; if (ok) ml += s.ml;
+        return `<div onclick="togWater('${s.id}')" class="bento between" style="padding:12px 14px;cursor:pointer;${ok?'border-color:var(--cyan);background:var(--cyan-soft);':''}">
+          <div class="row"><span class="chk ${ok?'on':''}">✓</span><div><div class="mono t-xs" style="font-weight:800;">${s.time} · 500ml</div><div class="t-xs muted">${s.note}</div></div></div>
+          <span class="pill ${ok?'cyan':''}">${ok?'DONE':'TAP'}</span>
+        </div>`;
+      }).join('');
+      const pct = Math.min(100, Math.round((ml/3500)*100));
+      document.getElementById('w-total').textContent = (ml/1000).toFixed(1);
+      document.getElementById('w-pct').textContent = `${pct}%`;
+      document.getElementById('w-bar').style.width = `${pct}%`;
+    }
+
+    function toggleShake() { if (selDay !== todayWd) return toast(T().onlyToday); const r = dayRec(); r.shakeDone = !r.shakeDone; save(); renderFood(); renderStats(); }
+    function renderFood() {
+      const d = DAYS.find(x => x.id === selDay), p = FOOD_PLAN[selDay], r = dayRec();
+      document.getElementById('f-day-ttl').textContent = `${d.full} Meals`;
+      document.getElementById('f-day-sub').textContent = d.morningType;
+      const sb = document.getElementById('shake-btn'), shk = selDay === todayWd && r.shakeDone;
+      sb.className = `btn sm ${shk ? 'cobalt' : ''}`;
+      sb.textContent = shk ? '🥤 Shake ✓' : '🥤 Shake';
+      const rows = [['Morning', p.morning], ['Afternoon', p.afternoon], ['Evening', p.evening], ['Night', p.night]];
+      document.getElementById('f-meals').innerHTML = rows.map(([lbl, [tm, txt]]) => `
+        <div style="padding:11px 15px;">
+          <div class="between" style="margin-bottom:3px;"><span class="t-xs" style="font-weight:800;color:var(--cobalt);">${lbl}</span><span class="mono t-xs muted">${tm}</span></div>
+          <div class="t-xs soft">${txt}</div>
+        </div>`).join('');
+    }
+
+    function renderHair() {
+      document.getElementById('hair-list').innerHTML = DAYS.map(d => `
+        <div class="between" style="padding:11px 15px;${d.id===selDay?'background:var(--cobalt-soft);border-left:3px solid var(--cobalt);':''}">
+          <div><div class="t-xs" style="font-weight:800;${d.id===selDay?'color:var(--cobalt);':''}">${d.full}</div><div class="t-xs muted" style="font-size:0.7rem;">${d.hairRule}</div></div>
+          <span class="pill ${d.hairType==='oil'?'cobalt':''}">${d.hairBadge}</span>
+        </div>`).join('');
+    }
+
+    function isQual(k) { const r = app.days[k]; return r ? Object.values(r.slots||{}).filter(Boolean).length >= 5 : false; }
+    function streaks() {
+      let s = 0, o = isQual(todayKey) ? 0 : 1;
+      while (o < 365 && isQual(offsetKey(o))) { s++; o++; }
+      if (s > app.bestStreak) { app.bestStreak = s; save(); }
+      return { cur: s, best: app.bestStreak };
+    }
+    function todayPct() {
+      const r = dayRec(), sl = getSlots(DAYS.find(d => d.id === todayWd));
+      return sl.length ? Math.min(100, Math.round((sl.filter(x => r.slots[x.id]).length / sl.length) * 100)) : 0;
+    }
+    function checkinTxt() {
+      const r = dayRec(), sl = getSlots(DAYS.find(d => d.id === todayWd)), done = sl.filter(x => r.slots[x.id]).length, st = streaks(), lat = app.physiqueLogs[0];
+      const last = [lat ? `⚖️ ${lat.weight}kg / ${lat.pushups} push-ups` : '', app.customNote.trim() ? `📝 ${app.customNote.trim()}` : ''].filter(Boolean).join(' · ') || 'Ready for tomorrow';
+      return `📅 ${todayKey} | 🔥 ${st.cur}d\n✅ Routine: ${done}/${sl.length} | 💧 ${waterLiters()}/3.5L\n💪 Workout: ${r.slots['r2']?'Done':'Missed'} | 🥤 Shake: ${r.shakeDone?'Yes':'No'} | 🍅 ${r.pomodoros||0}x45m\n${last}`;
+    }
+    function copyCheckin() {
+      const txt = checkinTxt();
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('📋 Copied!')).catch(() => fallbackCopy(txt));
+      else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); toast('📋 Copied!');
+    }
+    function resetMatchChecks() { app.matchDay.checks = {}; save(); renderCricket(); toast('Match checklist reset'); }
+    function resetNetsAll() { const r = dayRec(); r.netsChecks = {}; r.netsBalls = { first6: 0, last10: 0 }; save(); renderCricket(); renderToday(); toast('Nets session reset'); }
+
+    function exportBackup() {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(app, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `routine_os_backup_${todayKey}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000); toast('💾 Backup downloaded');
+    }
+    function importBackup(ev) {
+      const file = ev.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.days) throw new Error('Invalid');
+          app = { ...app, ...parsed, matchDay: { ...app.matchDay, checks: {}, ...parsed.matchDay }, physiqueLogs: Array.isArray(parsed.physiqueLogs) ? parsed.physiqueLogs : [] };
+          save(); renderAll(); closeSettings(); toast('📂 Data restored ✓');
+        } catch { toast('Invalid backup file'); }
+      };
+      reader.readAsText(file); ev.target.value = '';
+    }
+    function setNote(v) { app.customNote = v; save(); document.getElementById('checkin-box').textContent = checkinTxt(); }
+
+    function savePhysique() {
+      const w = document.getElementById('in-w').value.trim(), p = document.getElementById('in-p').value.trim(), n = document.getElementById('in-n').value.trim();
+      if (!w || !p) { toast('Enter weight & push-ups'); return; }
+      app.physiqueLogs.unshift({ id: String(Date.now()), date: todayKey, weight: parseFloat(w).toFixed(1), pushups: parseInt(p), note: n });
+      save(); document.getElementById('in-w').value = ''; document.getElementById('in-p').value = ''; document.getElementById('in-n').value = '';
+      renderStats(); toast('Saved ✓');
+    }
+    function delPhys(id) { app.physiqueLogs = app.physiqueLogs.filter(x => x.id !== id); save(); renderStats(); }
+
+    function renderStats() {
+      const st = streaks();
+      document.getElementById('hdr-streak').textContent = `🔥 ${st.cur}d`;
+      document.getElementById('st-cur').textContent = `${st.cur}d`;
+      document.getElementById('st-best').textContent = `${st.best}d`;
+      document.getElementById('st-pct').textContent = `${todayPct()}%`;
+      document.getElementById('checkin-box').textContent = checkinTxt();
+      const cn = document.getElementById('checkin-note'); if (document.activeElement !== cn) cn.value = app.customNote;
+
+      document.getElementById('phys-list').innerHTML = app.physiqueLogs.slice(0, 6).map(e => `
+        <div class="tile between t-xs">
+          <div><span class="mono muted">${e.date}</span> · <strong>${e.weight}kg</strong> · <strong style="color:var(--cyan);">${e.pushups} push-ups</strong>${e.note?` <span class="muted">(${esc(e.note)})</span>`:''}</div>
+          <button onclick="delPhys('${e.id}')" class="btn sm">✕</button>
+        </div>`).join('');
+
+      document.getElementById('wk-rev-out').innerHTML = app.lastWeeklyReview || T().weeklyHint;
+
+      const h = (app.aiHistory || []).slice().reverse();
+      document.getElementById('ai-hist-cnt').textContent = h.length;
+      document.getElementById('ai-hist-list').innerHTML = h.length
+        ? h.slice(0, 6).map(x => `<div class="tile t-xs"><div class="mono muted" style="font-size:0.62rem;">${x.date} · ${x.time}</div><div><strong style="color:var(--cobalt);">You:</strong> ${esc(x.ask)}</div><div class="muted">AI: ${esc(x.reply)}</div></div>`).join('')
+        : '<div class="t-xs muted mono">No pivots yet</div>';
+    }
+
+    async function runWeeklyReview() {
+      const key = getKey();
+      if (!key) { openSettings(); toast('Save Gemini API Key first'); return; }
+      const btn = document.getElementById('wk-rev-btn'), box = document.getElementById('wk-rev-out');
+      btn.disabled = true; btn.textContent = '...';
+      box.innerHTML = '<span class="mono muted">Analyzing last 7 days...</span>';
+
+      const last7 = [];
+      for (let i = 0; i < 7; i++) {
+        const k = offsetKey(i), r = app.days[k];
+        if (!r) { last7.push({ date: k, logged: false }); continue; }
+        const doneSlots = Object.values(r.slots || {}).filter(Boolean).length;
+        const waterL = (WATER_SLOTS.reduce((a, s) => a + (r.water?.[s.id] ? s.ml : 0), 0) / 1000).toFixed(1);
+        last7.push({ date: k, logged: true, done_slots: doneSlots, workout: !!r.slots?.r2, water_l: waterL, shake: !!r.shakeDone, pomodoros: r.pomodoros || 0, nets_watch6: r.netsBalls?.first6 || 0, nets_1chance10: r.netsBalls?.last10 || 0 });
+      }
+
+      const langName = curLang === 'ta' ? 'Tamil' : 'concise English';
+      const sys = `You are Saran's Routine OS v3.0 weekly performance coach.
+Analyze his last 7 days (routine, water 3.5L goal, workout, protein shake, pomodoros, cricket nets, weight/push-ups trend, AI pivots).
+Write all text values in ${langName}.
+Respond ONLY in valid JSON:
+{"score":"e.g. 78/100","wins":"1-2 short points on what went well","leak":"1 short point on biggest leak","next_week":"1 concrete focus for next week"}`;
+
+      const payload = {
+        system_instruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify({ today: todayKey, streak: streaks(), last_7_days: last7, physique_logs: (app.physiqueLogs || []).slice(0, 4), recent_pivots: (app.aiHistory || []).slice(-6) }) }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
+      };
+
+      try {
+        const res = await callGemini(key, getModel(), payload);
+        if (!res.ok) throw new Error(`API ${res.status}`);
+        const d = await res.json();
+        const txt = (d?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const out = JSON.parse(txt);
+        const htmlOut = `
+          <div class="between" style="margin-bottom:6px;"><strong style="color:var(--cyan);">Weekly Score</strong><span class="pill cobalt">${esc(out.score || '—')}</span></div>
+          <div><strong style="color:var(--emerald);">✅ Wins:</strong> ${esc(out.wins || '—')}</div>
+          <div style="margin-top:4px;"><strong style="color:var(--amber);">⚠️ Leak:</strong> ${esc(out.leak || '—')}</div>
+          <div style="margin-top:4px;"><strong style="color:var(--cobalt);">🎯 Next Week:</strong> ${esc(out.next_week || '—')}</div>`;
+        app.lastWeeklyReview = htmlOut; save(); box.innerHTML = htmlOut; toast('✨ Weekly Review Ready');
+      } catch (e) {
+        box.innerHTML = `<span style="color:var(--rose);">Error: ${esc(e.message)}</span>`;
+      } finally {
+        btn.disabled = false; btn.textContent = T().btnAnalyze;
+      }
+    }
+
+    // ==================== ICS EXPORTS ====================
+    function dlICS(name, lines) {
+      const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000); toast(`📅 ${name} downloaded`);
+    }
+    function exportDailyICS() {
+      const ds = todayKey.replace(/-/g, '');
+      const evs = [['053000','060000','💧 Wake + 500ml'],['060000','070000','💪 Workout + Drills'],['081500','090000','🚌 College'],['170000','183000','🏏 Cricket'],['200000','221500','📵 Deep Work'],['223000','224500','😴 Sleep']];
+      const out = ['BEGIN:VCALENDAR','VERSION:2.0'];
+      evs.forEach(([s,e,t], i) => out.push('BEGIN:VEVENT',`UID:ro3d-${i}@l`,`DTSTART:${ds}T${s}`,`DTEND:${ds}T${e}`,t.includes('College') ? 'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA' : 'RRULE:FREQ=DAILY',`SUMMARY:${t}`,'END:VEVENT'));
+      out.push('END:VCALENDAR'); dlICS('routine_os_v3.ics', out);
+    }
+    function exportMatchICS() {
+      const m = matchDt(); if (!m) { toast('Set match time first'); return; }
+      const p = n => String(n).padStart(2,'0'), f = d => `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+      const evs = [[-120,20,'🏏 T-2h: Light Meal + Water'],[-30,15,'🏏 T-30m: Kit + Warm-up'],[-15,15,'🏏 T-15m: 5 Swings + 4-4-4 Breath'],[0,120,'🏏 MATCH: WATCH THE BALL']];
+      const out = ['BEGIN:VCALENDAR','VERSION:2.0'];
+      evs.forEach(([o,dur,t], i) => { const s = new Date(m.getTime()+o*60000), e = new Date(s.getTime()+dur*60000); out.push('BEGIN:VEVENT',`UID:ro3m-${Date.now()}-${i}@l`,`DTSTART:${f(s)}`,`DTEND:${f(e)}`,`SUMMARY:${t}`,'END:VEVENT'); });
+      out.push('END:VCALENDAR'); dlICS(`match_${app.matchDay.date}.ics`, out);
+    }
+
+    // ==================== INTERACTIONS & CLOCK ====================
+    function pickDay(id) { selDay = id; openSlot = null; renderDayStrip(); renderToday(); renderFood(); renderHair(); }
+    function togOpen(id) { openSlot = openSlot === id ? null : id; renderToday(); }
+    function togSlot(e, id) {
+      e.stopPropagation();
+      if (selDay !== todayWd) return toast(T().onlyToday);
+      const r = dayRec(); r.slots[id] = !r.slots[id];
+      slotWater(id).forEach(w => r.water[w] = r.slots[id]);
+      if (id === 'r7') r.shakeDone = r.slots[id];
+      save(); renderToday(); renderWater(); renderFood(); renderStats();
+    }
+    function togEx(e, id) { e.stopPropagation(); if (selDay !== todayWd) return toast(T().onlyToday); const r = dayRec(); r.exercises[id] = !r.exercises[id]; save(); renderToday(); }
+    function setRep(id, v) { if (selDay !== todayWd) return; dayRec().reps[id] = v; save(); }
+
+    function tickClock() {
+      checkDateRollover();
+      const n = new Date(), hh = String(n.getHours()).padStart(2,'0'), mm = String(n.getMinutes()).padStart(2,'0'), hm = `${hh}:${mm}`;
+      document.getElementById('live-clock').textContent = hm;
+      const m = n.getHours() * 60 + n.getMinutes();
+      let st = (m >= 330 && m < 1350) ? 'FREE' : 'SLEEP';
+      if (m>=330&&m<360) st='WAKE'; else if (m>=360&&m<420) st='WORKOUT'; else if (m>=420&&m<495) st='PREP';
+      else if (m>=495&&m<540) st='COMMUTE'; else if (m>=540&&m<915) st='COLLEGE'; else if (m>=915&&m<960) st='COMMUTE';
+      else if (m>=960&&m<1020) st='FUEL'; else if (m>=1020&&m<1110) st='CRICKET'; else if (m>=1140&&m<1185) st='DINNER';
+      else if (m>=1200&&m<1335) st='DEEP WORK';
+      if (todayWd === 'sun' && (st === 'COLLEGE' || st === 'COMMUTE')) st = 'FREE';
+      document.getElementById('status-badge').textContent = st;
+      if (app.alertsEnabled && lastAlertMin !== hm) {
+        const hit = ALERTS.find(a => a.hm === hm && !(todayWd === 'sun' && hm === '08:15'));
+        if (hit) { lastAlertMin = hm; chime(); toast(hit.t, 5000); }
+      }
+    }
+
+    function renderAll() {
+      syncAiUI(); renderDayStrip(); renderToday(); renderCricket(); renderWater(); renderFood(); renderHair(); renderStats();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(THEME_K) || 'dark');
+      load(); applyLang(); renderAll(); tickClock();
+      setInterval(tickClock, 1000);
+      setInterval(updMatchCD, 30000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDateRollover(); updMatchCD(); } });
+      document.addEventListener('click', (e) => { if (!e.target.closest('.cmd-bar')) showCmdChips(false); });
+    });
+  </script>
+</body>
+</html>
