@@ -804,8 +804,9 @@
         </div>
         <input id="m-key" class="field" type="password" placeholder="Paste AIza... or AQ.... key" />
         <select id="m-model" class="field">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Auto-Fallback)</option>
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fast)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
         </select>
         <div class="between">
@@ -1019,7 +1020,7 @@
     const LANG_K = 'routine_os_lang';
     const API_K = 'routine_os_gemini_api_key';
     const MODEL_K = 'routine_os_gemini_model';
-    const VALID_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const VALID_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash'];
     const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
     const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1270,14 +1271,66 @@
     function quickAsk(txt) { document.getElementById('ai-input').value = txt; runGeminiPivot(); }
 
     async function callGemini(key, model, payload) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-      let res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(payload) });
-      if ([400, 401, 403].includes(res.status)) {
-        const r2 = await fetch(`${url}?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (r2.ok) return r2;
-        res = r2;
+      const isAQ = key.startsWith('AQ.');
+      const tryList = [...new Set([model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+      let lastRes = null;
+
+      const tryEndpoints = async (m) => {
+        const glUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+        const vxUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
+        const body = JSON.stringify(payload);
+
+        // For AQ. keys (Vertex AI Express / Cloud Auth keys), try Vertex Express endpoint too
+        const endpoints = isAQ
+          ? [
+              () => fetch(vxUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }),
+              () => fetch(glUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body }),
+              () => fetch(`${glUrl}?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+            ]
+          : [
+              () => fetch(glUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body }),
+              () => fetch(`${glUrl}?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }),
+              () => fetch(vxUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+            ];
+
+        for (const fn of endpoints) {
+          try {
+            const r = await fn();
+            if (r.ok) return r;
+            lastRes = r;
+          } catch {}
+        }
+        return null;
+      };
+
+      for (const m of tryList) {
+        const okRes = await tryEndpoints(m);
+        if (okRes) {
+          if (m !== model && VALID_MODELS.includes(m)) localStorage.setItem(MODEL_K, m);
+          return okRes;
+        }
       }
-      return res;
+
+      // Auto-discover available models if 404 persisted
+      if (lastRes && lastRes.status === 404) {
+        try {
+          const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (lr.ok) {
+            const ld = await lr.json();
+            const found = (ld.models || []).find(x =>
+              Array.isArray(x.supportedGenerationMethods) &&
+              x.supportedGenerationMethods.includes('generateContent') &&
+              /flash/i.test(x.name || '')
+            );
+            if (found?.name) {
+              const cleanName = found.name.replace(/^models\//, '');
+              const okRes = await tryEndpoints(cleanName);
+              if (okRes) return okRes;
+            }
+          }
+        } catch {}
+      }
+      return lastRes;
     }
 
     async function runGeminiPivot() {
@@ -1314,7 +1367,7 @@ Return ONLY valid JSON:
 
       try {
         const res = await callGemini(key, getModel(), payload);
-        if (!res.ok) throw new Error(`API ${res.status}`);
+        if (!res || !res.ok) { let em = ""; try { const ej = await res.json(); em = ej?.error?.message?.slice(0, 70) || ""; } catch {} throw new Error(`API ${res ? res.status : "NET"}${em ? ": " + em : ""}`); }
         const d = await res.json();
         const txt = (d?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
         const out = JSON.parse(txt);
@@ -1790,7 +1843,7 @@ Respond ONLY in valid JSON:
 
       try {
         const res = await callGemini(key, getModel(), payload);
-        if (!res.ok) throw new Error(`API ${res.status}`);
+        if (!res || !res.ok) { let em = ""; try { const ej = await res.json(); em = ej?.error?.message?.slice(0, 70) || ""; } catch {} throw new Error(`API ${res ? res.status : "NET"}${em ? ": " + em : ""}`); }
         const d = await res.json();
         const txt = (d?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
         const out = JSON.parse(txt);
