@@ -1272,7 +1272,8 @@
 
     async function callGemini(key, model, payload) {
       const isAQ = key.startsWith('AQ.');
-      const tryList = [...new Set([model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'])];
+      const savedOk = localStorage.getItem('routine_os_working_model') || '';
+      const tryList = [...new Set([savedOk, model, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-2.0-flash'].filter(Boolean))];
       let lastRes = null;
 
       const tryEndpoints = async (m) => {
@@ -1280,7 +1281,6 @@
         const vxUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
         const body = JSON.stringify(payload);
 
-        // For AQ. keys (Vertex AI Express / Cloud Auth keys), try Vertex Express endpoint too
         const endpoints = isAQ
           ? [
               () => fetch(vxUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }),
@@ -1306,30 +1306,43 @@
       for (const m of tryList) {
         const okRes = await tryEndpoints(m);
         if (okRes) {
-          if (m !== model && VALID_MODELS.includes(m)) localStorage.setItem(MODEL_K, m);
+          localStorage.setItem('routine_os_working_model', m);
           return okRes;
         }
       }
 
-      // Auto-discover available models if 404 persisted
-      if (lastRes && lastRes.status === 404) {
-        try {
-          const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-          if (lr.ok) {
-            const ld = await lr.json();
-            const found = (ld.models || []).find(x =>
+      // Auto-discover valid TEXT-only Gemini models (strictly excluding tts/audio/image/live/embed models)
+      try {
+        const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (lr.ok) {
+          const ld = await lr.json();
+          const badRe = /tts|audio|image|img|embed|live|native|veo|imagen|lyria|robotics|computer|aqa|bisociat|vision/i;
+          const candidates = (ld.models || [])
+            .filter(x =>
               Array.isArray(x.supportedGenerationMethods) &&
               x.supportedGenerationMethods.includes('generateContent') &&
-              /flash/i.test(x.name || '')
-            );
-            if (found?.name) {
-              const cleanName = found.name.replace(/^models\//, '');
-              const okRes = await tryEndpoints(cleanName);
-              if (okRes) return okRes;
+              /^models\/gemini-/i.test(x.name || '') &&
+              !badRe.test(x.name || '')
+            )
+            .map(x => x.name.replace(/^models\//, ''))
+            .sort((a, b) => {
+              const aF = /flash/i.test(a) ? 0 : 1;
+              const bF = /flash/i.test(b) ? 0 : 1;
+              if (aF !== bF) return aF - bF;
+              return b.localeCompare(a);
+            });
+
+          for (const cleanName of candidates.slice(0, 5)) {
+            if (tryList.includes(cleanName)) continue;
+            const okRes = await tryEndpoints(cleanName);
+            if (okRes) {
+              localStorage.setItem('routine_os_working_model', cleanName);
+              return okRes;
             }
           }
-        } catch {}
-      }
+        }
+      } catch {}
+
       return lastRes;
     }
 
